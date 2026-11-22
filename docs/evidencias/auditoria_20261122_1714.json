@@ -1,0 +1,210 @@
+{
+  "data": "2026-11-22T20:14:16+00:00",
+  "tolerancia_m": 500.0,
+  "camadas": [
+    {
+      "registros": 1,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 0,
+      "fora_do_limite": null,
+      "camada": "limite_municipal",
+      "fonte": "ibge",
+      "wfs_total": 1,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 21510,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 27301,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 0,
+      "fora_do_limite": 0,
+      "camada": "setores_censitarios",
+      "fonte": "ibge",
+      "wfs_total": 27301,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 117089,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 96,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 0,
+      "fora_do_limite": 0,
+      "camada": "distritos",
+      "fonte": "geosampa",
+      "wfs_total": 96,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 46485,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 32,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 0,
+      "fora_do_limite": 0,
+      "camada": "subprefeituras",
+      "fonte": "geosampa",
+      "wfs_total": 32,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 38153,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 218279,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 36,
+      "fora_do_limite": 0,
+      "camada": "logradouros",
+      "fonte": "geosampa",
+      "wfs_total": 218279,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 110546,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 61775,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 1,
+      "fora_do_limite": 0,
+      "camada": "zoneamento",
+      "fonte": "geosampa",
+      "wfs_total": 61775,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 119437,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 1597,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 17,
+      "fora_do_limite": 0,
+      "camada": "escolas",
+      "fonte": "geosampa",
+      "wfs_total": 1597,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 75403,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 483,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 2,
+      "fora_do_limite": 0,
+      "camada": "ubs_unidades_saude",
+      "fonte": "geosampa",
+      "wfs_total": 483,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 43910,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 375,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 0,
+      "fora_do_limite": 0,
+      "camada": "parques",
+      "fonte": "geosampa",
+      "wfs_total": 375,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 53004,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 28211,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 0,
+      "fora_do_limite": 0,
+      "camada": "hidrografia",
+      "fonte": "geosampa",
+      "wfs_total": 28211,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 118902,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 22133,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 11,
+      "fora_do_limite": 0,
+      "camada": "paradas_onibus",
+      "fonte": "sptrans",
+      "wfs_total": 22133,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 115623,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    },
+    {
+      "registros": 2267,
+      "srid": 31983,
+      "invalidas": 0,
+      "geometrias_repetidas": 13,
+      "fora_do_limite": 0,
+      "camada": "trajetos_onibus",
+      "fonte": "sptrans",
+      "wfs_total": 2267,
+      "servicos": {
+        "wms": true,
+        "wfs": true,
+        "wms_bytes": 81520,
+        "wfs_feicoes_amostra": 1
+      },
+      "ok": true
+    }
+  ]
+}

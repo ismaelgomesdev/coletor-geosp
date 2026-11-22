@@ -84,6 +84,28 @@ def test_filtrar_respeita_tolerancia_e_nao_altera_geometria(limite_gdf):
     assert qc["fora"] == 1 and qc["max_distancia_m"] == pytest.approx(50, abs=0.1)
 
 
+def test_filtrar_corta_so_o_que_passa_da_tolerancia(limite_gdf):
+    u = geo.uniao_limite(limite_gdf)
+    pouco = box(X1 - 1000, Y0 + 100, X1 + 300, Y0 + 900)        # 300 m fora: diferença entre as bases
+    muito = LineString([(X1 - 2000, Y0 + 500), (X1 + 8000, Y0 + 500)])  # rio que segue para o vizinho
+    gdf = gpd.GeoDataFrame({"id": [1]}, geometry=[pouco], crs=CRS)
+    out, st = geo.recortar_ou_filtrar(gdf, u, "poligono", modo="filtrar", tolerancia_m=500)
+    assert st["geometrias_alteradas"] == 0 and out.geometry.iloc[0].equals(pouco)
+    gdf = gpd.GeoDataFrame({"id": [2]}, geometry=[muito], crs=CRS)
+    out, st = geo.recortar_ou_filtrar(gdf, u, "linha", modo="filtrar", tolerancia_m=500)
+    assert st["geometrias_alteradas"] == 1 and out.geometry.iloc[0].length == pytest.approx(2000)
+    assert geo.verificar_limite(out, u, 500)["fora"] == 0
+
+
+def test_qc_mede_quanto_o_poligono_passa_da_divisa(limite_gdf):
+    u = geo.uniao_limite(limite_gdf)
+    # polígono que cruza a divisa e avança 300 m para fora
+    vaza = gpd.GeoDataFrame({"id": [1]}, geometry=[box(X1 - 1000, Y0 + 100, X1 + 300, Y0 + 900)], crs=CRS)
+    qc = geo.verificar_limite(vaza, u, 100)
+    assert qc["fora"] == 1 and qc["max_distancia_m"] == pytest.approx(300, abs=0.1)
+    assert geo.verificar_limite(vaza, u, 500)["fora"] == 0
+
+
 def test_modo_desconhecido(limite_gdf):
     with pytest.raises(geo.ErroGeo):
         geo.recortar_ou_filtrar(limite_gdf, geo.uniao_limite(limite_gdf), "poligono", modo="x", tolerancia_m=1)

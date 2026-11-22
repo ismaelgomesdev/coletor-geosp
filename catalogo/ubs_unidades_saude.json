@@ -1,0 +1,200 @@
+{
+  "id": "ubs_unidades_saude",
+  "titulo": "UBS, postos e centros de saúde",
+  "descricao": "Unidades básicas de saúde, postos e centros de saúde da cidade, conforme a camada do GeoSampa.",
+  "orgao_produtor": "Prefeitura do Município de São Paulo, Secretaria Municipal da Saúde (SMS) e Secretaria Estadual de Saúde (SES); distribuição pela Geoinfo/SMUL",
+  "url_origem": "https://geosampa.prefeitura.sp.gov.br",
+  "url_metadados": "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/bc44ee6c-e973-4670-b912-9ac8d64b9f56",
+  "url_download": "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs?typeName=geoportal:equipamento_saude_ubs_posto_centro",
+  "licenca": "Uso livre, pessoal ou comercial, e redistribuição permitida com crédito ao autor original (Geoinfo/SMUL), conforme a página Informações da Cidade da SMUL. Os campos de licença dos metadados no GeoNetwork estão vazios.",
+  "url_licenca": "https://prefeitura.sp.gov.br/licenciamento/desenvolvimento_urbano/dados_estatisticos/info_cidade/",
+  "atribuicao": "Fonte: Prefeitura do Município de São Paulo / SMUL, GeoSampa",
+  "data_referencia": "revisão do metadado em 19/11/2026",
+  "periodicidade": "anual",
+  "data_coleta": "2026-11-22T18:22:41+00:00",
+  "data_atualizacao_orgao": null,
+  "crs_original": "EPSG:31983",
+  "crs_final": "EPSG:31983",
+  "cobertura_territorial": "Município de São Paulo (IBGE 3550308)",
+  "formato": "WFS (GeoJSON)",
+  "quantidade_registros": 483,
+  "sha256_fonte": "b5a55f3b8c83acac167d063574c8015556dc02da8f9ab1ab7c628a28f9a75aad",
+  "verificacao_fonte": "testado",
+  "observacao": "O metadado informa que a camada só traz a data mais recente.",
+  "dicionario_atributos": [
+    {
+      "nome": "id",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "equipamento_saude_ubs_posto_centro.12003"
+    },
+    {
+      "nome": "cd_identificador",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "120032"
+    },
+    {
+      "nome": "cd_identificador_tema_equipamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "6"
+    },
+    {
+      "nome": "nm_tema_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "SAUDE"
+    },
+    {
+      "nome": "cd_identificador_rede_equipamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "0"
+    },
+    {
+      "nome": "nm_rede_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "SEM REDE"
+    },
+    {
+      "nome": "tx_rede_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Sem descrição"
+    },
+    {
+      "nome": "cd_identificador_tipo_equipamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "45"
+    },
+    {
+      "nome": "nm_tipo_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Unidade Básica de Saúde"
+    },
+    {
+      "nome": "tx_tipo_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Atendimento básico em Pediatria, Ginecol"
+    },
+    {
+      "nome": "cd_identificador_classe_equipamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "5"
+    },
+    {
+      "nome": "nm_classe_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "UBS/POSTO DE SAÚDE/CENTRO DE SAÚDE"
+    },
+    {
+      "nome": "tx_classe_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "O PRIMEIRO CONTATO DO PACIENTE COM O SUS"
+    },
+    {
+      "nome": "cd_identificador_esfera_administrativa_equipamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "1"
+    },
+    {
+      "nome": "nm_esfera_administrativa_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Municipal"
+    },
+    {
+      "nome": "tx_esfera_administrativa_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Administração municipal"
+    },
+    {
+      "nome": "cd_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "895"
+    },
+    {
+      "nome": "nm_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "AMA/UBS ÁGUA RASA - DR. MARCOS ANDRADE C"
+    },
+    {
+      "nome": "tx_endereco_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "R. SERRA DE JAIRE, 1480"
+    },
+    {
+      "nome": "nm_bairro_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "ÁGUA RASA"
+    },
+    {
+      "nome": "cd_cep_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "03175-001"
+    },
+    {
+      "nome": "tx_horario_funcionamento",
+      "tipo": "object",
+      "nulos": 483,
+      "exemplo": null
+    },
+    {
+      "nome": "tx_numero_telefone",
+      "tipo": "object",
+      "nulos": 483,
+      "exemplo": null
+    },
+    {
+      "nome": "cd_equipamento_base_origem",
+      "tipo": "object",
+      "nulos": 483,
+      "exemplo": null
+    }
+  ],
+  "regras_transformacao": [
+    "Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'",
+    "Pedido ao WFS em EPSG:4326 e reprojetado para EPSG:31983",
+    "Geometrias nulas e vazias removidas, inválidas reparadas com make_valid, convertidas para 2D e Multi*",
+    "Filtro espacial pelo limite municipal com tolerância de 500 m; o que cabe na faixa não é alterado e linhas e polígonos que passam dela são cortados no limite (0 cortados nesta coleta)",
+    "Duplicidades removidas pela chave ['cd_identificador']"
+  ],
+  "qualidade": {
+    "registros_lidos": 483,
+    "crs_arquivo": "EPSG:4326",
+    "reparo": {
+      "nulas_ou_vazias": 0,
+      "invalidas_reparadas": 0,
+      "descartadas_apos_reparo": 0
+    },
+    "recorte": {
+      "modo": "filtrar",
+      "entrada": 483,
+      "saida": 483,
+      "removidas_fora": 0,
+      "geometrias_alteradas": 0
+    },
+    "duplicidades_removidas": 0,
+    "qc_fora_do_limite": {
+      "total": 483,
+      "fora": 0,
+      "max_distancia_m": 0.0
+    },
+    "registros_final": 483
+  }
+}

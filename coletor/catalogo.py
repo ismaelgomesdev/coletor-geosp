@@ -4,15 +4,26 @@ from __future__ import annotations
 import csv
 import json
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
 CAMPOS_CSV = [
     "id", "titulo", "descricao", "orgao_produtor", "url_origem", "url_metadados", "url_download",
-    "licenca", "atribuicao", "data_referencia", "periodicidade", "data_coleta", "data_atualizacao_orgao",
+    "licenca", "url_licenca", "atribuicao", "data_referencia", "periodicidade", "data_coleta", "data_atualizacao_orgao",
     "crs_original", "crs_final", "cobertura_territorial", "formato", "quantidade_registros", "sha256_fonte",
     "verificacao_fonte", "observacao",
 ]
+
+
+def _data(valor: str | None) -> str | None:
+    """Last-Modified do HTTP (RFC 1123) vira data ISO; o que já está em ISO passa direto."""
+    if not valor:
+        return None
+    try:
+        return parsedate_to_datetime(valor).date().isoformat()
+    except (TypeError, ValueError):
+        return valor
 
 
 def montar_registro(cfg, camada: dict[str, Any], fonte_info: dict[str, Any], resultado: dict[str, Any]) -> dict[str, Any]:
@@ -29,12 +40,15 @@ def montar_registro(cfg, camada: dict[str, Any], fonte_info: dict[str, Any], res
         "url_metadados": camada.get("url_metadados"),
         "url_download": url_download,
         "licenca": fonte.get("licenca"),
+        "url_licenca": fonte.get("url_licenca"),
         "atribuicao": fonte.get("atribuicao"),
         "data_referencia": camada.get("data_referencia"),
         "periodicidade": camada.get("periodicidade"),
         "data_coleta": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "data_atualizacao_orgao": fonte_info.get("last_modified"),
-        "crs_original": resultado.get("crs_arquivo") or (f"EPSG:{camada['crs_original']}" if camada.get("crs_original") else None),
+        "data_atualizacao_orgao": _data(fonte_info.get("last_modified")),
+        # no WFS o arquivo chega no CRS pedido ao servidor; o original é o nativo da camada
+        "crs_original": (f"EPSG:{camada['crs_original']}" if camada.get("crs_original") and acesso == "wfs" else None)
+        or resultado.get("crs_arquivo") or (f"EPSG:{camada['crs_original']}" if camada.get("crs_original") else None),
         "crs_final": f"EPSG:{cfg.projeto['crs_final']}",
         "cobertura_territorial": f"Município de {cfg.projeto['municipio']} (IBGE {cfg.projeto['codigo_ibge']})",
         "formato": camada.get("formato"),
@@ -78,7 +92,7 @@ def exportar_markdown(registros: list[dict[str, Any]], destino: Path) -> Path:
                    f"- Origem: {r.get('url_origem')}",
                    f"- Metadados: {r.get('url_metadados') or 'não informado'}",
                    f"- Download: {r.get('url_download')}",
-                   f"- Licença: {r.get('licenca')}",
+                   f"- Licença: {r.get('licenca')}" + (f" ({r['url_licenca']})" if r.get("url_licenca") else ""),
                    f"- Atribuição: {r.get('atribuicao')}",
                    f"- Data de referência: {r.get('data_referencia')}",
                    f"- Periodicidade: {r.get('periodicidade') or 'não informada'}",

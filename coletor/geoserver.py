@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any
 
 import requests
@@ -118,6 +119,20 @@ class GeoServerClient:
                       json_body={"layer": {"defaultStyle": {"name": estilo, "workspace": ws}}}, ok=(200,))
         log.info("camada %s:%s %s", ws, nome, acao)
         return acao
+
+    def contar_feicoes(self, ws: str, nome: str) -> int | None:
+        """Total de feições que o WFS publica (WFS 2.0, resultType=hits)."""
+        try:
+            r = self.s.get(f"{self.base}/{ws}/ows", params={
+                "service": "WFS", "version": "2.0.0", "request": "GetFeature",
+                "typeNames": f"{ws}:{nome}", "resultType": "hits",
+            }, timeout=self.timeout)
+        except requests.RequestException:
+            return None
+        if r.status_code != 200:
+            return None
+        m = re.search(r'numberMatched="(\d+)"', r.text)
+        return int(m.group(1)) if m else None
 
     def verificar_servicos(self, ws: str, nome: str, bbox: tuple[float, float, float, float],
                            srs: int) -> dict[str, Any]:

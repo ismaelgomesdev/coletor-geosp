@@ -44,6 +44,10 @@ def test_verificar_servicos(geoserver_falso):
     assert r["wms"] is True and r["wfs"] is True
 
 
+def test_contar_feicoes_publicadas(geoserver_falso):
+    assert cliente(geoserver_falso).contar_feicoes("sp_municipio", "ubs") == 1
+
+
 def test_geoserver_inacessivel():
     gs = GeoServerClient("http://127.0.0.1:9/geoserver", "a", "b", timeout=2)
     with pytest.raises(ErroGeoServer, match="sem conexão"):

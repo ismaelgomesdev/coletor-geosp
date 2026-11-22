@@ -13,6 +13,7 @@ CAMINHO_PADRAO = Path(__file__).resolve().parent.parent / "config" / "fontes.yam
 TIPOS_ACESSO = {"download_zip", "download_arquivo", "wfs", "arquivo_local", "gtfs"}
 FAMILIAS = {"ponto", "linha", "poligono"}
 COBERTURAS = {"ampla", "municipal"}
+GTFS_ARQUIVOS = {"stops.txt", "shapes.txt"}
 SLUG = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
 
 
@@ -85,7 +86,10 @@ class Config:
         if acesso == "arquivo_local" and not c.get("caminho"):
             raise ErroConfig(f"{id_}: arquivo_local precisa de 'caminho'")
         if acesso == "gtfs":
-            raise ErroConfig(f"{id_}: conector GTFS ainda não implementado")
+            if not c.get("url"):
+                raise ErroConfig(f"{id_}: camada GTFS precisa de 'url'")
+            if c.get("gtfs_arquivo") not in GTFS_ARQUIVOS:
+                raise ErroConfig(f"{id_}: gtfs_arquivo deve ser um de {sorted(GTFS_ARQUIVOS)}")
 
 
 def carregar(caminho: Path | str | None = None) -> Config:

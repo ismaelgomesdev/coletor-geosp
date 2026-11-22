@@ -111,6 +111,14 @@ def test_wfs_v2_paginado(tmp_path):
     assert s.chamadas[0]["typeNames"] == "geoportal:x"
 
 
+def test_wfs_pausa_entre_paginas(tmp_path):
+    s = SessaoFalsa([RespostaFalsa(200, _fc(2, numberMatched=3)), RespostaFalsa(200, _fc(1, numberMatched=3))])
+    pausas = []
+    fetch.baixar_wfs("http://w", "geoportal:x", tmp_path / "x.geojson", versao="2.0.0", pagina=2, pausa=1.5,
+                     sessao=s, espera=pausas.append)
+    assert pausas == [1.5]  # uma pausa entre as duas páginas, nenhuma depois da última
+
+
 def test_wfs_incompleto_e_respostas_invalidas(tmp_path):
     with pytest.raises(fetch.ErroFonte, match="incompleto"):
         fetch.baixar_wfs("http://w", "t", tmp_path / "a", sessao=SessaoFalsa([RespostaFalsa(200, _fc(3, totalFeatures=5))]))
@@ -120,6 +128,30 @@ def test_wfs_incompleto_e_respostas_invalidas(tmp_path):
     with pytest.raises(fetch.ErroFonte, match="nenhuma feição"):
         fetch.baixar_wfs("http://w", "t", tmp_path / "c", sessao=SessaoFalsa([RespostaFalsa(200, _fc(0))]))
     assert not (tmp_path / "a").exists()
+
+
+def test_wfs_resposta_cortada_e_repetida(tmp_path):
+    cortada = _fc(2, numberMatched=2)[:-40]
+    s = SessaoFalsa([RespostaFalsa(200, cortada), RespostaFalsa(200, _fc(2, numberMatched=2))])
+    info = fetch.baixar_wfs("http://w", "t", tmp_path / "x", versao="2.0.0", sessao=s, espera=sem_espera)
+    assert info["feicoes"] == 2 and len(s.chamadas) == 2
+
+
+def test_wfs_em_crs_projetado_grava_o_crs_no_geojson(tmp_path):
+    import pyogrio
+    s = SessaoFalsa([RespostaFalsa(200, _fc(1, totalFeatures=1))])
+    fetch.baixar_wfs("http://w", "t", tmp_path / "x.geojson", srs="EPSG:31983", sessao=s, espera=sem_espera)
+    assert pyogrio.read_info(tmp_path / "x.geojson")["crs"] == "EPSG:31983"
+
+
+def test_wfs_erro_do_servidor_no_meio_do_json_nao_repete(tmp_path):
+    corpo = (_fc(2, numberMatched=2)[:-40] + b'<?xml version="1.0"?><ows:ExceptionReport><ows:Exception>'
+             b"<ows:ExceptionText>Transformation doesn't convergence.</ows:ExceptionText></ows:Exception>"
+             b"</ows:ExceptionReport>")
+    s = SessaoFalsa([RespostaFalsa(200, corpo)])
+    with pytest.raises(fetch.ErroFonte, match="convergence"):
+        fetch.baixar_wfs("http://w", "t", tmp_path / "x", versao="2.0.0", sessao=s, espera=sem_espera)
+    assert len(s.chamadas) == 1
 
 
 CAPS = b"""<?xml version="1.0"?>

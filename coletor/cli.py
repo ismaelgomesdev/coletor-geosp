@@ -2,10 +2,14 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
+from datetime import datetime, timezone
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
+
+import geopandas as gpd
 
 from . import catalogo, fetch, geo, pipeline, postgis
 from .config import ErroConfig, ambiente, carregar, carregar_env
@@ -51,7 +55,6 @@ def cmd_descobrir(cfg, args, env) -> int:
 
 
 def cmd_inspecionar(cfg, args, env) -> int:
-    import geopandas as gpd
     gdf = gpd.read_file(args.arquivo, engine="pyogrio")
     print(f"registros: {len(gdf)}\nCRS: {gdf.crs}\ntipos: {sorted(set(gdf.geom_type.dropna()))}")
     print("colunas:", ", ".join(map(str, gdf.columns)))
@@ -104,7 +107,11 @@ def cmd_executar(cfg, args, env) -> int:
     gs = None if (args.sem_banco or args.sem_publicar) else _gs(env)
     falhas = 0
     for id_ in ids:
-        r = pipeline.executar(cfg, id_, env=env, dir_dados=Path(env["dir_dados"]), engine=engine, gs=gs)
+        r = pipeline.executar(cfg, id_, env=env, dir_dados=Path(env["dir_dados"]), engine=engine, gs=gs,
+                              so_se_mudou=args.so_se_mudou)
+        if r.status == "sem_mudanca":
+            print(f"[IGUAL] {id_}: fonte sem mudança desde a última coleta, camada mantida")
+            continue
         marca = "OK   " if r.status == "ok" else "FALHA"
         print(f"[{marca}] {id_}: {r.estatisticas.get('registros_final', '-')} registros"
               + (f" | etapa {r.etapa_falha}: {r.erro}" if r.erro else "")
@@ -113,8 +120,78 @@ def cmd_executar(cfg, args, env) -> int:
     return 1 if falhas else 0
 
 
+def cmd_restaurar(cfg, args, env) -> int:
+    camada = cfg.camada(args.camada)
+    schema = cfg.projeto["schema_pg"]
+    engine = postgis.criar_engine(env)
+    inicio = datetime.now(timezone.utc)
+    r = postgis.restaurar_anterior(engine, schema, camada["id"])
+    print(f"{schema}.{camada['id']} restaurada: {r['registros_publicados']} registros publicados, "
+          f"{r['registros_anterior']} guardados em {camada['id']}__anterior")
+    postgis.registrar_coleta(engine, camada=camada["id"], inicio=inicio, status="restaurada",
+                             final=r["registros_publicados"], mensagem="versão anterior restaurada à mão")
+    with open(Path(env["dir_logs"]) / "operacoes.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"camada": camada["id"], "status": "restaurada", "inicio": inicio.isoformat(timespec="seconds"),
+                            **r}, ensure_ascii=False) + "\n")
+    if args.sem_publicar:
+        return 0
+    # o GeoServer lê a tabela pelo nome, só falta recalcular a extensão
+    ws, ds = cfg.projeto["workspace_geoserver"], cfg.projeto["datastore_geoserver"]
+    gs = _gs(env)
+    gs.publicar_camada(ws, ds, nome=camada["id"], tabela=camada["id"], titulo=camada["titulo"],
+                       descricao=camada.get("descricao") or camada["titulo"], srs=int(cfg.projeto["crs_final"]),
+                       estilo=f"{camada['id']}_estilo")
+    print("extensão recalculada no GeoServer")
+    return 0
+
+
+def cmd_auditar(cfg, args, env) -> int:
+    """Confere todas as camadas ativas no banco e no GeoServer e grava o resultado em logs/."""
+    schema = cfg.projeto["schema_pg"]
+    ws = cfg.projeto["workspace_geoserver"]
+    srid = int(cfg.projeto["crs_final"])
+    tol = float(cfg.projeto.get("tolerancia_borda_m", 100))
+    lim = cfg.limite()
+    engine = postgis.criar_engine(env)
+    gs = None if args.sem_geoserver else _gs(env)
+    linhas, problemas = [], 0
+    print(f"{'camada':24} {'fonte':9} {'registros':>9} {'srid':>6} {'inválidas':>9} {'fora':>5} "
+          f"{'wfs':>9} {'wms':>4}")
+    for c in cfg.ativas():
+        id_ = c["id"]
+        if not postgis.tabela_existe(engine, schema, id_):
+            print(f"{id_:24} tabela não existe")
+            problemas += 1
+            continue
+        limite = None if (lim is None or id_ == lim["id"]) else lim["id"]
+        a = postgis.auditar_tabela(engine, schema, id_, limite=limite, tolerancia_m=tol)
+        a.update({"camada": id_, "fonte": c["fonte"]})
+        if gs is not None:
+            arq = Path(env["dir_dados"]) / "processado" / f"{id_}.gpkg"
+            bbox = tuple(gpd.read_file(arq, engine="pyogrio").total_bounds) if arq.is_file() else None
+            a["wfs_total"] = gs.contar_feicoes(ws, id_)
+            a["servicos"] = gs.verificar_servicos(ws, id_, bbox, srid) if bbox else {}
+        ok = (a["srid"] == srid and a["invalidas"] == 0 and not a["fora_do_limite"]
+              and (gs is None or (a["wfs_total"] == a["registros"] and a["servicos"].get("wms"))))
+        a["ok"] = ok
+        problemas += not ok
+        linhas.append(a)
+        wfs = "-" if gs is None else f"{a['wfs_total']}"
+        wms = "-" if gs is None else ("sim" if a["servicos"].get("wms") else "não")
+        print(f"{id_:24} {c['fonte']:9} {a['registros']:>9} {a['srid']:>6} {a['invalidas']:>9} "
+              f"{a['fora_do_limite'] if a['fora_do_limite'] is not None else '-':>5} {wfs:>9} {wms:>4}"
+              + ("" if ok else "  <- PROBLEMA"))
+    fontes = sorted({l["fonte"] for l in linhas})
+    print(f"\n{len(linhas)} camadas no banco, {len(fontes)} fontes ({', '.join(fontes)}), {problemas} com problema")
+    destino = Path(env["dir_logs"]) / f"auditoria_{datetime.now():%Y%m%d_%H%M}.json"
+    destino.write_text(json.dumps({"data": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                                   "tolerancia_m": tol, "camadas": linhas}, ensure_ascii=False, indent=2,
+                                  default=str), encoding="utf-8")
+    print(f"resultado gravado em {destino}")
+    return 1 if problemas else 0
+
+
 def cmd_verificar(cfg, args, env) -> int:
-    import geopandas as gpd
     gs = _gs(env)
     ws = cfg.projeto["workspace_geoserver"]
     arq = Path(env["dir_dados"]) / "processado" / f"{args.camada}.gpkg"
@@ -155,7 +232,16 @@ def construir_parser() -> argparse.ArgumentParser:
     e.add_argument("--todas", action="store_true", help="todas as camadas ativas")
     e.add_argument("--sem-banco", action="store_true", help="só baixa, trata e grava o GeoPackage")
     e.add_argument("--sem-publicar", action="store_true", help="carrega no PostGIS e não publica")
+    e.add_argument("--so-se-mudou", action="store_true",
+                   help="pula a camada se a fonte tem o mesmo hash da última coleta bem-sucedida")
     e.set_defaults(f=cmd_executar)
+    r = sp.add_parser("restaurar", help="volta a versão anterior de uma camada (<camada>__anterior)")
+    r.add_argument("camada")
+    r.add_argument("--sem-publicar", action="store_true", help="só troca as tabelas, sem chamar o GeoServer")
+    r.set_defaults(f=cmd_restaurar)
+    au = sp.add_parser("auditar", help="confere todas as camadas ativas no PostGIS e no GeoServer")
+    au.add_argument("--sem-geoserver", action="store_true", help="só confere o banco")
+    au.set_defaults(f=cmd_auditar)
     v = sp.add_parser("verificar", help="testa WMS e WFS de uma camada publicada")
     v.add_argument("camada")
     v.set_defaults(f=cmd_verificar)

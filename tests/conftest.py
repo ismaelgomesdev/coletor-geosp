@@ -64,6 +64,9 @@ def _criar_handler(estado: _Estado):
                 estado.requisicoes.append(("GET", f"OWS {q.get('service')}"))
                 if q.get("service") == "WMS":
                     return self._responder(200, b"\x89PNG" + b"0" * 2000, "image/png")
+                if q.get("resulttype") == "hits":
+                    return self._responder(200, b'<wfs:FeatureCollection numberMatched="1" numberReturned="0"/>',
+                                           "text/xml")
                 return self._responder(200, json.dumps({"type": "FeatureCollection", "features": [{}]}).encode())
             if not self._autorizado():
                 return self._responder(401, b"unauthorized", "text/plain")

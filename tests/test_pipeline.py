@@ -10,7 +10,7 @@ from sqlalchemy import text
 from coletor import postgis
 from coletor.config import Config
 from coletor.geoserver import GeoServerClient
-from coletor.pipeline import executar
+from coletor.pipeline import data_atualizacao, executar
 
 PROJETO = {"municipio": "São Paulo", "uf": "SP", "codigo_ibge": "3550308", "crs_final": 31983,
            "schema_pg": "sp_teste", "workspace_geoserver": "sp_municipio", "datastore_geoserver": "postgis_sp",
@@ -71,7 +71,8 @@ def test_fluxo_sem_banco(mundo):
     cfg, env, tmp = mundo
     r = rodar(cfg, env, tmp, "limite_municipal")
     assert r.status == "ok", r.erro
-    assert r.estatisticas["registros_lidos"] == 3 and r.estatisticas["registros_final"] == 1
+    # o filtro por atributo vai direto na leitura, então só o município chega a ser lido
+    assert r.estatisticas["registros_lidos"] == 1 and r.estatisticas["registros_final"] == 1
 
     r = rodar(cfg, env, tmp, "pontos_amplos")
     assert r.status == "ok", r.erro
@@ -184,3 +185,64 @@ def test_catalogo_traz_periodicidade_e_metadados(mundo):
     cat = json.loads((tmp / "catalogo" / "limite_municipal.json").read_text(encoding="utf-8"))
     assert cat["periodicidade"] == "anual" and cat["url_metadados"] == "https://exemplo/meta"
     assert cat["sha256_fonte"] and len(cat["sha256_fonte"]) == 64
+
+
+def test_data_de_atualizacao_do_orgao():
+    gdf = gpd.GeoDataFrame({"dt_atualizacao": ["2026-03-01T10:00:00Z", None, "2026-11-16T21:21:03Z"]},
+                           geometry=[Point(0, 0)] * 3)
+    assert data_atualizacao(gdf, "dt_atualizacao") == "2026-11-16"
+    assert data_atualizacao(gdf, "outra") is None
+
+
+def test_so_se_mudou_pula_fonte_igual(mundo, engine_pg):
+    cfg, env, tmp = mundo
+    for id_ in ("limite_municipal", "pontos_amplos"):
+        assert rodar(cfg, env, tmp, id_, engine=engine_pg).status == "ok"
+    r = rodar(cfg, env, tmp, "pontos_amplos", engine=engine_pg, so_se_mudou=True)
+    assert r.status == "sem_mudanca"
+    assert not postgis.tabela_existe(engine_pg, "sp_teste", "pontos_amplos__anterior")
+    with engine_pg.connect() as con:
+        assert con.execute(text("SELECT status FROM meta.coletas ORDER BY id DESC LIMIT 1")).scalar() == "sem_mudanca"
+
+    # a fonte mudou: processa de novo
+    pts = gpd.read_file(tmp / "pontos.gpkg")
+    pts.loc[0, "Nome da Unidade"] = "A2"
+    pts.to_file(tmp / "pontos.gpkg", driver="GPKG")
+    assert rodar(cfg, env, tmp, "pontos_amplos", engine=engine_pg, so_se_mudou=True).status == "ok"
+
+
+def test_restaurar_versao_anterior(mundo, engine_pg):
+    cfg, env, tmp = mundo
+    assert rodar(cfg, env, tmp, "limite_municipal", engine=engine_pg).status == "ok"
+    with pytest.raises(postgis.ErroCarga, match="não há versão anterior"):
+        postgis.restaurar_anterior(engine_pg, "sp_teste", "limite_municipal")
+
+    assert rodar(cfg, env, tmp, "linhas_amplas", engine=engine_pg).status == "ok"
+    gdf = gpd.read_file(tmp / "dados" / "processado" / "linhas_amplas.gpkg").iloc[:1]
+    postgis.carregar_camada(engine_pg, gdf, "sp_teste", "linhas_amplas", srid=31983)  # versão "ruim", com 1 linha
+    r = postgis.restaurar_anterior(engine_pg, "sp_teste", "linhas_amplas")
+    assert r == {"registros_publicados": 2, "registros_anterior": 1}
+    # restaurar de novo desfaz
+    assert postgis.restaurar_anterior(engine_pg, "sp_teste", "linhas_amplas")["registros_publicados"] == 1
+
+
+def test_auditoria_encontra_feicao_fora_do_limite(mundo, engine_pg):
+    cfg, env, tmp = mundo
+    for id_ in ("limite_municipal", "pontos_amplos"):
+        assert rodar(cfg, env, tmp, id_, engine=engine_pg).status == "ok"
+    a = postgis.auditar_tabela(engine_pg, "sp_teste", "pontos_amplos", limite="limite_municipal", tolerancia_m=100)
+    assert a == {"registros": 1, "srid": 31983, "invalidas": 0, "geometrias_repetidas": 0, "fora_do_limite": 0}
+    # um ponto 5 km a leste do limite, como se o recorte tivesse falhado
+    with engine_pg.begin() as con:
+        con.execute(text(
+            "INSERT INTO sp_teste.pontos_amplos (nome_da_unidade, geom) "
+            "SELECT 'fora', ST_SetSRID(ST_MakePoint(ST_XMax(geom) + 5000, ST_YMax(geom)), 31983) "
+            "FROM sp_teste.limite_municipal"))
+    a = postgis.auditar_tabela(engine_pg, "sp_teste", "pontos_amplos", limite="limite_municipal", tolerancia_m=100)
+    assert a["fora_do_limite"] == 1 and a["registros"] == 2
+
+
+def test_data_do_orgao_no_catalogo_fica_em_iso():
+    from coletor.catalogo import _data
+    assert _data("Tue, 29 Apr 2025 13:01:20 GMT") == "2025-04-29"
+    assert _data("2026-11-16") == "2026-11-16" and _data(None) is None

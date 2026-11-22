@@ -1,0 +1,232 @@
+{
+  "id": "setores_censitarios",
+  "titulo": "Setores censitários 2022",
+  "descricao": "Setores censitários do Censo 2022 no município de São Paulo, da malha de setores de SP do IBGE.",
+  "orgao_produtor": "Instituto Brasileiro de Geografia e Estatística (IBGE)",
+  "url_origem": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/26565-malhas-de-setores-censitarios-divisoes-intramunicipais.html",
+  "url_metadados": null,
+  "url_download": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/setores/shp/UF/SP_setores_CD2022.zip",
+  "licenca": "Dado público de uso livre com citação obrigatória do IBGE como fonte, regra que aparece nos termos de uso das bases cartográficas do IBGE. Não encontrei um termo próprio para as malhas.",
+  "url_licenca": "https://geoftp.ibge.gov.br/cartas_e_mapas/bases_cartograficas_continuas/bc250/versao2019/informacoes_tecnicas/BC250_termo_uso_2019.pdf",
+  "atribuicao": "Fonte: IBGE",
+  "data_referencia": "Censo 2022 (malha publicada em 11/11/2024)",
+  "periodicidade": "a cada censo",
+  "data_coleta": "2026-11-22T18:03:10+00:00",
+  "data_atualizacao_orgao": "Tue, 12 Nov 2024 20:07:59 GMT",
+  "crs_original": "EPSG:4674",
+  "crs_final": "EPSG:31983",
+  "cobertura_territorial": "Município de São Paulo (IBGE 3550308)",
+  "formato": "Shapefile (ZIP)",
+  "quantidade_registros": 27301,
+  "sha256_fonte": "8896aabba6c2ee140b25e05253638cc467b977005c8a3a16e61b199e2de50aa7",
+  "verificacao_fonte": "testado",
+  "observacao": "O GeoSampa também publica estes setores (geoportal:setor_censitario_2022, 27301 feições). Usei só a do IBGE, que é o produtor; a do GeoSampa não foi cadastrada para não contar a mesma base duas vezes.",
+  "dicionario_atributos": [
+    {
+      "nome": "cd_setor",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "355030801000001"
+    },
+    {
+      "nome": "situacao",
+      "tipo": "str",
+      "nulos": 10,
+      "exemplo": "Urbana"
+    },
+    {
+      "nome": "cd_sit",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "1"
+    },
+    {
+      "nome": "cd_tipo",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "0"
+    },
+    {
+      "nome": "area_km2",
+      "tipo": "float64",
+      "nulos": 0,
+      "exemplo": "0.071796656366711"
+    },
+    {
+      "nome": "cd_regiao",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "3"
+    },
+    {
+      "nome": "nm_regiao",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Sudeste"
+    },
+    {
+      "nome": "cd_uf",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "35"
+    },
+    {
+      "nome": "nm_uf",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "São Paulo"
+    },
+    {
+      "nome": "cd_mun",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "3550308"
+    },
+    {
+      "nome": "nm_mun",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "São Paulo"
+    },
+    {
+      "nome": "cd_dist",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "355030801"
+    },
+    {
+      "nome": "nm_dist",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Água Rasa"
+    },
+    {
+      "nome": "cd_subdist",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "35503080100"
+    },
+    {
+      "nome": "nm_subdist",
+      "tipo": "object",
+      "nulos": 27301,
+      "exemplo": null
+    },
+    {
+      "nome": "cd_bairro",
+      "tipo": "object",
+      "nulos": 27301,
+      "exemplo": null
+    },
+    {
+      "nome": "nm_bairro",
+      "tipo": "object",
+      "nulos": 27301,
+      "exemplo": null
+    },
+    {
+      "nome": "cd_nu",
+      "tipo": "str",
+      "nulos": 27109,
+      "exemplo": "3550308004"
+    },
+    {
+      "nome": "nm_nu",
+      "tipo": "str",
+      "nulos": 27109,
+      "exemplo": "Sem Denominação"
+    },
+    {
+      "nome": "cd_fcu",
+      "tipo": "str",
+      "nulos": 23426,
+      "exemplo": "35503081115"
+    },
+    {
+      "nome": "nm_fcu",
+      "tipo": "str",
+      "nulos": 23426,
+      "exemplo": "Favelinha Jardim Jaraguá"
+    },
+    {
+      "nome": "cd_aglom",
+      "tipo": "str",
+      "nulos": 27281,
+      "exemplo": "355030800057"
+    },
+    {
+      "nome": "nm_aglom",
+      "tipo": "str",
+      "nulos": 27281,
+      "exemplo": "Aldeia Indígena Ita Endy"
+    },
+    {
+      "nome": "cd_rgint",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "3501"
+    },
+    {
+      "nome": "nm_rgint",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "São Paulo"
+    },
+    {
+      "nome": "cd_rgi",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "350001"
+    },
+    {
+      "nome": "nm_rgi",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "São Paulo"
+    },
+    {
+      "nome": "cd_concurb",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "3550308"
+    },
+    {
+      "nome": "nm_concurb",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "São Paulo/SP"
+    }
+  ],
+  "regras_transformacao": [
+    "Filtro por atributo CD_MUN = 3550308",
+    "Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'",
+    "Reprojeção de EPSG:4674 para EPSG:31983",
+    "Geometrias nulas e vazias removidas, inválidas reparadas com make_valid, convertidas para 2D e Multi*",
+    "Recorte pelo limite municipal: o que está fora é descartado e linhas e polígonos são cortados",
+    "Duplicidades removidas pela chave ['cd_setor']"
+  ],
+  "qualidade": {
+    "registros_lidos": 27301,
+    "crs_arquivo": "EPSG:4674",
+    "reparo": {
+      "nulas_ou_vazias": 0,
+      "invalidas_reparadas": 3,
+      "descartadas_apos_reparo": 0
+    },
+    "recorte": {
+      "modo": "recortar",
+      "entrada": 27301,
+      "saida": 27301,
+      "removidas_fora": 0,
+      "geometrias_alteradas": 366
+    },
+    "duplicidades_removidas": 0,
+    "qc_fora_do_limite": {
+      "total": 27301,
+      "fora": 0,
+      "max_distancia_m": 0.0
+    },
+    "area_km2": 1521.05,
+    "registros_final": 27301
+  }
+}

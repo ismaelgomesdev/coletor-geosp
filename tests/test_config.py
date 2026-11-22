@@ -6,13 +6,21 @@ import yaml
 from coletor.config import CAMINHO_PADRAO, Config, ErroConfig, carregar
 
 
-def test_fontes_yaml_carrega_com_as_12_camadas():
+def test_fontes_yaml_tem_12_camadas_ativas_de_3_fontes():
     cfg = carregar()
-    assert len(cfg.camadas) == 12
-    assert {c["fonte"] for c in cfg.camadas} == {"geosampa", "ibge", "sptrans"}
+    assert len(cfg.ativas()) == 12
+    assert {c["fonte"] for c in cfg.ativas()} == {"geosampa", "ibge", "sptrans"}
     assert cfg.limite()["id"] == "limite_municipal"
-    assert [c["id"] for c in cfg.ativas()] == ["limite_municipal", "ubs_unidades_saude"]
     assert cfg.projeto["codigo_ibge"] == "3550308"
+
+
+def test_camada_gtfs_exige_arquivo_conhecido():
+    d = _dados()
+    for c in d["camadas"]:
+        if c["id"] == "paradas_onibus":
+            c["gtfs_arquivo"] = "trips.txt"
+    with pytest.raises(ErroConfig, match="gtfs_arquivo"):
+        Config(d)
 
 
 def _dados():

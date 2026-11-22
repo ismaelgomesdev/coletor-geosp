@@ -1,5 +1,7 @@
-# Só o PostGIS, para uso local. O GeoServer do laboratório já está instalado e não sobe por aqui.
-# Uso: cp .env.example .env && docker compose up -d
+# Ambiente local: PostGIS e GeoServer.
+# Uso: cp .env.example .env (e troque as senhas) && docker compose up -d
+# Dentro da rede do compose o GeoServer enxerga o banco como "postgis", por isso
+# GEOSERVER_PG_HOST=postgis e GEOSERVER_PG_PORT=5432 no .env.
 services:
   postgis:
     image: postgis/postgis:16-3.4
@@ -8,6 +10,8 @@ services:
       POSTGRES_DB: ${PG_DB:-geosp}
       POSTGRES_USER: ${PG_USER:-coletor}
       POSTGRES_PASSWORD: ${PG_PASSWORD:?defina PG_PASSWORD no .env}
+      GEOSERVER_PG_USER: ${GEOSERVER_PG_USER:-geoserver_ro}
+      GEOSERVER_PG_PASSWORD: ${GEOSERVER_PG_PASSWORD:-}
     ports:
       - "${PG_PORT:-5432}:5432"
     volumes:
@@ -19,5 +23,21 @@ services:
       timeout: 5s
       retries: 10
 
+  geoserver:
+    image: docker.osgeo.org/geoserver:2.26.2
+    container_name: geosp-geoserver
+    environment:
+      GEOSERVER_ADMIN_USER: ${GEOSERVER_USER:-admin}
+      GEOSERVER_ADMIN_PASSWORD: ${GEOSERVER_PASSWORD:?defina GEOSERVER_PASSWORD no .env}
+      SKIP_DEMO_DATA: "true"
+    ports:
+      - "${GEOSERVER_PORTA:-8080}:8080"
+    volumes:
+      - geosp_gsdata:/opt/geoserver_data
+    depends_on:
+      postgis:
+        condition: service_healthy
+
 volumes:
   geosp_pgdata:
+  geosp_gsdata:

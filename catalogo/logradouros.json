@@ -1,0 +1,146 @@
+{
+  "id": "logradouros",
+  "titulo": "Logradouros",
+  "descricao": "Segmentos de logradouro (eixo e denominação) da base do GeoSampa, composta a partir das bases MDC, Sabesp, SPTrans e SF.",
+  "orgao_produtor": "Prefeitura do Município de São Paulo, SMUL / Coordenadoria de Produção e Análise de Informação (Geoinfo)",
+  "url_origem": "https://geosampa.prefeitura.sp.gov.br",
+  "url_metadados": "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/620ed7e9-c4f7-4111-a268-346514a2b135",
+  "url_download": "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs?typeName=geoportal:segmento_logradouro",
+  "licenca": "Uso livre, pessoal ou comercial, e redistribuição permitida com crédito ao autor original (Geoinfo/SMUL), conforme a página Informações da Cidade da SMUL. Os campos de licença dos metadados no GeoNetwork estão vazios.",
+  "url_licenca": "https://prefeitura.sp.gov.br/licenciamento/desenvolvimento_urbano/dados_estatisticos/info_cidade/",
+  "atribuicao": "Fonte: Prefeitura do Município de São Paulo / SMUL, GeoSampa",
+  "data_referencia": "revisão do metadado em 29/10/2026",
+  "periodicidade": "quando necessário",
+  "data_coleta": "2026-11-22T19:03:00+00:00",
+  "data_atualizacao_orgao": null,
+  "crs_original": "EPSG:31983",
+  "crs_final": "EPSG:31983",
+  "cobertura_territorial": "Município de São Paulo (IBGE 3550308)",
+  "formato": "WFS (GeoJSON)",
+  "quantidade_registros": 218279,
+  "sha256_fonte": "981dd75d65e6d8686947c0faa2f787ea44c45a6f2182bc70ed7922903214454e",
+  "verificacao_fonte": "testado",
+  "observacao": "O resultType=hits do servidor informa 10200 feições, mas o GetFeature devolve numberMatched de 218294; vale o segundo.",
+  "dicionario_atributos": [
+    {
+      "nome": "id",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "segmento_logradouro.1"
+    },
+    {
+      "nome": "cd_identificador",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "1"
+    },
+    {
+      "nome": "cd_identificador_logradouro",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "94504"
+    },
+    {
+      "nome": "codlog",
+      "tipo": "str",
+      "nulos": 26899,
+      "exemplo": "760021"
+    },
+    {
+      "nome": "cd_tipo_logradouro",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "R"
+    },
+    {
+      "nome": "cd_titulo_logradouro",
+      "tipo": "str",
+      "nulos": 182048,
+      "exemplo": "STA"
+    },
+    {
+      "nome": "tx_preposicao_logradouro",
+      "tipo": "str",
+      "nulos": 204283,
+      "exemplo": "DAS"
+    },
+    {
+      "nome": "nm_logradouro",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "SERRA DO GRAO MOGOL"
+    },
+    {
+      "nome": "cd_origem_denominacao",
+      "tipo": "object",
+      "nulos": 218279,
+      "exemplo": null
+    },
+    {
+      "nome": "cd_numero_inicial_par",
+      "tipo": "float64",
+      "nulos": 24659,
+      "exemplo": "604.0"
+    },
+    {
+      "nome": "cd_numero_final_par",
+      "tipo": "float64",
+      "nulos": 24659,
+      "exemplo": "676.0"
+    },
+    {
+      "nome": "cd_numero_inicial_impar",
+      "tipo": "float64",
+      "nulos": 24474,
+      "exemplo": "605.0"
+    },
+    {
+      "nome": "cd_numero_final_impar",
+      "tipo": "float64",
+      "nulos": 24474,
+      "exemplo": "677.0"
+    },
+    {
+      "nome": "cd_numero_ordem_segmento",
+      "tipo": "float64",
+      "nulos": 15957,
+      "exemplo": "2.0"
+    },
+    {
+      "nome": "qt_leito_carrocavel",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "1"
+    }
+  ],
+  "regras_transformacao": [
+    "Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'",
+    "Pedido ao WFS já em EPSG:31983, o CRS nativo da camada, sem reprojeção",
+    "Geometrias nulas e vazias removidas, inválidas reparadas com make_valid, convertidas para 2D e Multi*",
+    "Filtro espacial pelo limite municipal com tolerância de 500 m; o que cabe na faixa não é alterado e linhas e polígonos que passam dela são cortados no limite (6 cortados nesta coleta)",
+    "Duplicidades removidas pela chave ['cd_identificador']"
+  ],
+  "qualidade": {
+    "registros_lidos": 218294,
+    "crs_arquivo": "EPSG:31983",
+    "reparo": {
+      "nulas_ou_vazias": 3,
+      "invalidas_reparadas": 5,
+      "descartadas_apos_reparo": 5
+    },
+    "recorte": {
+      "modo": "filtrar",
+      "entrada": 218286,
+      "saida": 218279,
+      "removidas_fora": 7,
+      "geometrias_alteradas": 6
+    },
+    "duplicidades_removidas": 0,
+    "qc_fora_do_limite": {
+      "total": 218279,
+      "fora": 0,
+      "max_distancia_m": 0.0
+    },
+    "registros_final": 218279
+  }
+}

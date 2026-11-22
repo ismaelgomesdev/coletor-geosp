@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS meta.coletas (
     camada          TEXT        NOT NULL,
     inicio          TIMESTAMPTZ NOT NULL,
     fim             TIMESTAMPTZ,
-    status          TEXT        NOT NULL,          -- ok ou falha
+    status          TEXT        NOT NULL,          -- ok, sem_mudanca, falha ou restaurada
     registros_lidos INTEGER,
     registros_final INTEGER,
     registros_fora  INTEGER,

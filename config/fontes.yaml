@@ -2,7 +2,7 @@
 # Para cadastrar uma camada nova, copie um bloco de "camadas", troque o id e preencha.
 #
 # Campo "verificacao":
-#   testado              baixado e processado com sucesso em 02/11/2026
+#   testado              baixado, tratado, carregado e publicado com sucesso
 #   typename_confirmado  o typeName está no GetCapabilities do GeoSampa, mas a camada ainda não foi baixada
 #   a_confirmar          candidata, falta conferir antes de ativar (use "coletor descobrir" e "coletor inspecionar")
 
@@ -14,8 +14,9 @@ projeto:
   schema_pg: sp
   workspace_geoserver: sp_municipio
   datastore_geoserver: postgis_sp
-  tolerancia_borda_m: 100     # folga entre o limite do IBGE e o da Prefeitura
+  tolerancia_borda_m: 500     # folga entre o limite do IBGE e o da Prefeitura (a maior diferença medida foi 402 m)
   wfs_srs_transporte: 4326    # CRS pedido ao WFS; depois reprojeta para crs_final
+  wfs_pausa_s: 2              # pausa entre páginas do WFS (o GeoSampa bloqueia rajadas)
 
 fontes:
   geosampa:
@@ -25,27 +26,28 @@ fontes:
     catalogo_metadados: "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/"
     wfs: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
     wms: "http://wms.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wms"
-    licenca: "A confirmar. Uma notícia da SMUL (2023) diz que os dados podem ser usados para qualquer finalidade citando a fonte, mas não consegui abrir a página oficial de licença e o campo de licença dos metadados está vazio."
+    licenca: "Uso livre, pessoal ou comercial, e redistribuição permitida com crédito ao autor original (Geoinfo/SMUL), conforme a página Informações da Cidade da SMUL. Os campos de licença dos metadados no GeoNetwork estão vazios."
+    url_licenca: "https://prefeitura.sp.gov.br/licenciamento/desenvolvimento_urbano/dados_estatisticos/info_cidade/"
     atribuicao: "Fonte: Prefeitura do Município de São Paulo / SMUL, GeoSampa"
   ibge:
     nome: "IBGE - Geociências (malhas territoriais)"
     orgao: "Instituto Brasileiro de Geografia e Estatística (IBGE)"
-    portal: "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/26565-malhas-de-setores-censitarios-divisoes-intramunicipais.html"
+    portal: "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html"
     ftp: "https://geoftp.ibge.gov.br/"
-    licenca: "A confirmar. Dados abertos do IBGE, falta conferir o termo de uso na página do produto."
+    licenca: "Dado público de uso livre com citação obrigatória do IBGE como fonte, regra que aparece nos termos de uso das bases cartográficas do IBGE. Não encontrei um termo próprio para as malhas."
+    url_licenca: "https://geoftp.ibge.gov.br/cartas_e_mapas/bases_cartograficas_continuas/bc250/versao2019/informacoes_tecnicas/BC250_termo_uso_2019.pdf"
     atribuicao: "Fonte: IBGE"
   sptrans:
     nome: "SPTrans - Desenvolvedores (GTFS estático)"
     orgao: "São Paulo Transporte S.A. (SPTrans)"
     portal: "https://www.sptrans.com.br/desenvolvedores/"
-    licenca: "A confirmar. Termos de uso e se o download exige cadastro."
+    licenca: "Arquivo distribuído publicamente pela SPTrans na área de desenvolvedores, sem cadastro para o download. O texto dos termos de uso não pôde ser lido (a página responde 403 a acesso automatizado)."
     atribuicao: "Fonte: SPTrans"
 
 camadas:
-  # camadas de teste de outubro
   - id: limite_municipal
     ativa: true
-    papel: limite                 # as outras camadas são recortadas por ela
+    papel: limite                 # as outras camadas são recortadas ou filtradas por ela
     fonte: ibge
     titulo: "Limite municipal de São Paulo"
     descricao: "Limite do município de São Paulo (código IBGE 3550308), extraído da malha municipal de SP."
@@ -65,7 +67,148 @@ camadas:
     max_registros: 1
     estilo: { preenchimento: "#FFFFFF", opacidade: 0.0, linha: "#1F3A5F", largura: 2.0 }
     verificacao: testado
-    observacao: "Download de 02/11/2026 deu 645 municípios; o filtro CD_MUN = 3550308 deixa 1 registro com 1521 km2."
+
+  - id: setores_censitarios
+    ativa: true
+    fonte: ibge
+    titulo: "Setores censitários 2022"
+    descricao: "Setores censitários do Censo 2022 no município de São Paulo, da malha de setores de SP do IBGE."
+    tipo_acesso: download_zip
+    url_origem: "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/26565-malhas-de-setores-censitarios-divisoes-intramunicipais.html"
+    url: "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/setores/shp/UF/SP_setores_CD2022.zip"
+    arquivo_vetor: "*.shp"
+    formato: "Shapefile (ZIP)"
+    filtro_atributo: { atributo: CD_MUN, valor: "3550308" }
+    crs_original: 4674
+    geometria: poligono
+    cobertura_fonte: ampla        # o arquivo traz o estado inteiro (103319 setores)
+    chave_unica: [cd_setor]
+    data_referencia: "Censo 2022 (malha publicada em 11/11/2024)"
+    periodicidade: "a cada censo"
+    area_km2_esperada: [1400, 1650]
+    min_registros: 27000
+    max_registros: 28000
+    estilo: { preenchimento: "#F2E6C9", opacidade: 0.5, linha: "#9C7A3C", largura: 0.4 }
+    verificacao: testado
+    observacao: "O GeoSampa também publica estes setores (geoportal:setor_censitario_2022, 27301 feições). Usei só a do IBGE, que é o produtor; a do GeoSampa não foi cadastrada para não contar a mesma base duas vezes."
+
+  - id: distritos
+    ativa: true
+    fonte: geosampa
+    titulo: "Distritos municipais"
+    descricao: "Os 96 distritos do município, criados pela Lei nº 11.220/1992."
+    tipo_acesso: wfs
+    wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
+    type_name: "geoportal:distrito_municipal"
+    wfs_versao: "2.0.0"
+    url_metadados: "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/51f75eab-6d90-451e-9f80-c21c1ac72630"
+    formato: "WFS (GeoJSON)"
+    crs_original: 31983           # CRS nativo da camada no GeoServer do GeoSampa
+    geometria: poligono
+    cobertura_fonte: municipal
+    chave_unica: [cd_distrito_municipal]
+    campo_atualizacao: dt_atualizacao
+    data_referencia: "revisão do metadado em 16/11/2026"
+    periodicidade: "quando necessário"
+    area_km2_esperada: [1400, 1650]
+    min_registros: 96
+    max_registros: 96
+    estilo: { preenchimento: "#FFFFFF", opacidade: 0.0, linha: "#7D3C98", largura: 1.0 }
+    verificacao: testado
+
+  - id: subprefeituras
+    ativa: true
+    fonte: geosampa
+    titulo: "Subprefeituras"
+    descricao: "As 32 subprefeituras, criadas pela Lei nº 13.339/2002, com limites que respeitam a divisão distrital."
+    tipo_acesso: wfs
+    wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
+    type_name: "geoportal:subprefeitura"
+    wfs_versao: "2.0.0"
+    url_metadados: "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/289e684e-b2be-453d-8d2d-68ec629cd3dc"
+    formato: "WFS (GeoJSON)"
+    crs_original: 31983           # CRS nativo da camada no GeoServer do GeoSampa
+    geometria: poligono
+    cobertura_fonte: municipal
+    chave_unica: [cd_subprefeitura]
+    campo_atualizacao: dt_atualizacao
+    data_referencia: "revisão do metadado em 16/11/2026"
+    periodicidade: "quando necessário"
+    area_km2_esperada: [1400, 1650]
+    min_registros: 32
+    max_registros: 32
+    estilo: { preenchimento: "#FFFFFF", opacidade: 0.0, linha: "#C0392B", largura: 1.6 }
+    verificacao: testado
+
+  - id: logradouros
+    ativa: true
+    fonte: geosampa
+    titulo: "Logradouros"
+    descricao: "Segmentos de logradouro (eixo e denominação) da base do GeoSampa, composta a partir das bases MDC, Sabesp, SPTrans e SF."
+    tipo_acesso: wfs
+    wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
+    type_name: "geoportal:segmento_logradouro"
+    wfs_versao: "2.0.0"
+    wfs_pagina: 2000              # páginas de 5000 vinham cortadas
+    wfs_srs_transporte: 31983     # pedindo em 4326 o servidor falha ao reprojetar algum segmento (início 98000)
+    url_metadados: "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/620ed7e9-c4f7-4111-a268-346514a2b135"
+    formato: "WFS (GeoJSON)"
+    crs_original: 31983           # CRS nativo da camada no GeoServer do GeoSampa
+    geometria: linha
+    cobertura_fonte: municipal
+    chave_unica: [cd_identificador]
+    data_referencia: "revisão do metadado em 29/10/2026"
+    periodicidade: "quando necessário"
+    min_registros: 200000
+    estilo: { linha: "#7F8C8D", largura: 0.6 }
+    verificacao: testado
+    observacao: "O resultType=hits do servidor informa 10200 feições, mas o GetFeature devolve numberMatched de 218294; vale o segundo."
+
+  - id: zoneamento
+    ativa: true
+    fonte: geosampa
+    titulo: "Zoneamento (Lei 18.177/2024, mapa 1)"
+    descricao: "Perímetros das zonas do Mapa 1 da Lei nº 18.177/2024, Lei de Parcelamento, Uso e Ocupação do Solo (LPUOS) vigente."
+    orgao_produtor: "Prefeitura do Município de São Paulo, SMUL / Coordenadoria de Legislação de Uso e Ocupação do Solo (DEUSO); distribuição pela Geoinfo/SMUL"
+    tipo_acesso: wfs
+    wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
+    type_name: "geoportal:perimetro_zona_lei_18177_24"
+    wfs_versao: "2.0.0"
+    url_metadados: "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/afc0cff0-933f-4bd1-8269-cf4ac3762571"
+    formato: "WFS (GeoJSON)"
+    crs_original: 31983           # CRS nativo da camada no GeoServer do GeoSampa
+    geometria: poligono
+    cobertura_fonte: municipal
+    chave_unica: [cd_identificador]
+    campo_atualizacao: dt_atualizacao
+    data_referencia: "revisão do metadado em 28/03/2025"
+    periodicidade: "sem previsão (muda com a lei)"
+    min_registros: 60000
+    estilo: { preenchimento: "#F5B041", opacidade: 0.35, linha: "#B9770E", largura: 0.3 }
+    verificacao: testado
+    observacao: "Existe também geoportal:perimetro_zona_lei_18081_24. Usei a da Lei 18.177/2024 porque o GeoSampa a descreve como a LPUOS vigente."
+
+  - id: escolas
+    ativa: true
+    fonte: geosampa
+    titulo: "Escolas públicas de ensino fundamental e médio"
+    descricao: "Unidades da rede pública de ensino fundamental e médio (municipais e estaduais)."
+    tipo_acesso: wfs
+    wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
+    type_name: "geoportal:equipamento_educacao_rede_publica"
+    wfs_versao: "2.0.0"
+    url_metadados: "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/c6ec4473-7c4b-4f97-8bbf-787c3f7b7055"
+    formato: "WFS (GeoJSON)"
+    crs_original: 31983           # CRS nativo da camada no GeoServer do GeoSampa
+    geometria: ponto
+    cobertura_fonte: municipal
+    chave_unica: [cd_identificador]
+    data_referencia: "revisão do metadado em 24/06/2025"
+    periodicidade: "anual"
+    min_registros: 1500
+    estilo: { preenchimento: "#2874A6", opacidade: 0.9, linha: "#FFFFFF", tamanho: 6 }
+    verificacao: testado
+    observacao: "A educação infantil está em outra camada (geoportal:equipamento_educacao_infantil_rede_publica)."
 
   - id: ubs_unidades_saude
     ativa: true
@@ -82,140 +225,97 @@ camadas:
     crs_original: 31983
     geometria: ponto
     cobertura_fonte: municipal    # já é municipal, então só filtra e não recorta
-    data_referencia: "revisão do metadado em 18/06/2025"
+    chave_unica: [cd_identificador]
+    data_referencia: "revisão do metadado em 19/11/2026"
     periodicidade: "anual"
-    min_registros: 100
+    min_registros: 400
     estilo: { preenchimento: "#C0392B", opacidade: 0.9, linha: "#FFFFFF", tamanho: 7 }
     verificacao: testado
-    observacao: "483 feições em 02/11/2026, todas dentro do limite. O metadado informa que a camada só traz a data mais recente."
-
-  # camadas previstas para novembro e dezembro
-  - id: distritos
-    ativa: false
-    fonte: geosampa
-    titulo: "Distritos municipais"
-    tipo_acesso: wfs
-    wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
-    type_name: "geoportal:distrito_municipal"
-    wfs_versao: "2.0.0"
-    geometria: poligono
-    cobertura_fonte: municipal
-    verificacao: typename_confirmado
-    observacao: "96 feições. A paginação do WFS 2.0 foi testada com esta camada."
-
-  - id: subprefeituras
-    ativa: false
-    fonte: geosampa
-    titulo: "Subprefeituras"
-    tipo_acesso: wfs
-    wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
-    type_name: "geoportal:subprefeitura"
-    wfs_versao: "2.0.0"
-    geometria: poligono
-    cobertura_fonte: municipal
-    data_referencia: "revisões até 27/10/2026 (metadados do GeoSampa)"
-    verificacao: typename_confirmado
-    observacao: "32 feições. Existe também geoportal:sede_subprefeitura, que não é a mesma coisa."
-
-  - id: logradouros
-    ativa: false
-    fonte: geosampa
-    titulo: "Logradouros"
-    tipo_acesso: wfs
-    wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
-    type_name: "geoportal:segmento_logradouro"
-    wfs_versao: "2.0.0"
-    geometria: linha
-    cobertura_fonte: municipal
-    verificacao: typename_confirmado
-    observacao: "O servidor informa 10200 feições, o que parece pouco para a cidade toda. Conferir a cobertura antes de ativar."
-
-  - id: zoneamento
-    ativa: false
-    fonte: geosampa
-    titulo: "Zoneamento"
-    tipo_acesso: wfs
-    wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
-    type_name: "geoportal:perimetro_zona_lei_18177_24"
-    wfs_versao: "2.0.0"
-    geometria: poligono
-    cobertura_fonte: municipal
-    verificacao: typename_confirmado
-    observacao: "61784 feições, é a camada mais pesada da lista. Há outra versão em geoportal:perimetro_zona_lei_18081_24; decidir qual é a vigente."
-
-  - id: escolas
-    ativa: false
-    fonte: geosampa
-    titulo: "Escolas da rede pública"
-    tipo_acesso: wfs
-    wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
-    type_name: "geoportal:equipamento_educacao_rede_publica"
-    wfs_versao: "2.0.0"
-    geometria: ponto
-    cobertura_fonte: municipal
-    verificacao: typename_confirmado
-    observacao: "1597 feições (ensino fundamental e médio). A educação infantil está em geoportal:equipamento_educacao_infantil_rede_publica, com 3041."
+    observacao: "O metadado informa que a camada só traz a data mais recente."
 
   - id: parques
-    ativa: false
+    ativa: true
     fonte: geosampa
     titulo: "Parques e unidades de conservação"
+    descricao: "Parques municipais e estaduais e unidades de conservação do cadastro de parques (CADPARCS) da SVMA."
+    orgao_produtor: "Prefeitura do Município de São Paulo, Secretaria Municipal do Verde e do Meio Ambiente (SVMA) / Divisão de Patrimônio Ambiental; distribuição pela Geoinfo/SMUL"
     tipo_acesso: wfs
     wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
     type_name: "geoportal:GEOSAMPA_cadparcs_parque_unidade_conservacao"
     wfs_versao: "2.0.0"
+    url_metadados: "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/48f702b4-f2ea-42f4-bacd-5682ae1731e2"
+    formato: "WFS (GeoJSON)"
+    crs_original: 31983           # CRS nativo da camada no GeoServer do GeoSampa
     geometria: poligono
     cobertura_fonte: municipal
-    verificacao: a_confirmar
-    observacao: "O typeName está no GetCapabilities mas não consegui contar as feições (o servidor bloqueou a consulta). Alternativa: geoportal:pde_parque_municipal, com 280 feições."
+    chave_unica: [cd_identificador_cadparcs_parque_unidade_conservacao]
+    data_referencia: "criação do metadado em 01/03/2024"
+    periodicidade: "não planejada"
+    min_registros: 350
+    estilo: { preenchimento: "#58D68D", opacidade: 0.6, linha: "#1E8449", largura: 0.6 }
+    verificacao: testado
 
   - id: hidrografia
-    ativa: false
+    ativa: true
     fonte: geosampa
-    titulo: "Massas d'água"
+    titulo: "Hidrografia: rede de drenagem"
+    descricao: "Rios e córregos da cidade, abertos ou canalizados, da rede de drenagem do GeoSampa (vetores do MDC, do Plano Diretor de Drenagem e canalizações posteriores a 2004)."
+    orgao_produtor: "Prefeitura do Município de São Paulo, SMUL/Geoinfo e Secretaria Municipal de Infraestrutura Urbana e Obras com a FCTH"
     tipo_acesso: wfs
     wfs_url: "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs"
-    type_name: "geoportal:massa_d_agua"
+    type_name: "geoportal:drenagem"
     wfs_versao: "2.0.0"
-    geometria: poligono
+    url_metadados: "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/a3a68cba-d571-4667-8d56-024c1197a069"
+    formato: "WFS (GeoJSON)"
+    crs_original: 31983           # CRS nativo da camada no GeoServer do GeoSampa
+    geometria: linha
     cobertura_fonte: municipal
-    verificacao: a_confirmar
-    observacao: "3973 polígonos. Não achei uma camada só de rios; geoportal:drenagem tem 28366 linhas, mas pode ser a rede de drenagem urbana. Combinar com o orientador."
-
-  - id: setores_censitarios
-    ativa: false
-    fonte: ibge
-    titulo: "Setores censitários 2022 de São Paulo"
-    tipo_acesso: download_zip
-    url: "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/setores/shp/UF/SP_setores_CD2022.zip"
-    filtro_atributo: { atributo: CD_MUN, valor: "3550308" }
-    geometria: poligono
-    cobertura_fonte: ampla
-    verificacao: a_confirmar
-    observacao: "O arquivo existe (80 MB, modificado em 12/11/2024), mas ainda não foi aberto para conferir o nome do atributo. O GeoSampa também tem a camada (setor_censitario_2022, 27301 feições); usar só uma das duas e anotar no catálogo."
+    chave_unica: [cd_identificador]
+    campo_atualizacao: dt_atualizacao
+    data_referencia: "revisão do metadado em 19/08/2026"
+    periodicidade: "quando necessário"
+    min_registros: 28000
+    estilo: { linha: "#2E86C1", largura: 0.8 }
+    verificacao: testado
+    observacao: "Escolhida no lugar de geoportal:massa_d_agua (polígonos de represas e lagos) porque representa os cursos d'água. Inclui trechos canalizados, identificados no atributo nm_tipo_curso_hidrografia."
 
   - id: paradas_onibus
-    ativa: false
+    ativa: true
     fonte: sptrans
-    titulo: "Paradas de ônibus (GTFS stops)"
+    titulo: "Paradas de ônibus (GTFS SPTrans)"
+    descricao: "Paradas do GTFS estático da SPTrans (stops.txt) dentro do município."
     tipo_acesso: gtfs
-    url: null
+    url_origem: "https://www.sptrans.com.br/desenvolvedores/"
+    url: "https://www.sptrans.com.br/umbraco/Surface/PerfilDesenvolvedor/BaixarGTFS?memberName=sptrans"
+    url_espelho: "https://files.mobilitydatabase.org/mdb-8/latest.zip"   # cópia do mesmo feed na Mobility Database
     gtfs_arquivo: stops.txt
+    formato: "GTFS (ZIP com CSV)"
     geometria: ponto
-    cobertura_fonte: ampla
-    crs_original: 4326
-    verificacao: a_confirmar
-    observacao: "Falta confirmar se o download do GTFS exige cadastro. O GeoSampa tem geoportal:ponto_onibus (22580 feições) como alternativa."
+    cobertura_fonte: ampla        # o feed tem pontos de municípios vizinhos
+    chave_unica: [stop_id]
+    data_referencia: "versão do feed baixada na coleta"
+    periodicidade: "sem calendário fixo (o feed é republicado quando a rede muda)"
+    min_registros: 15000
+    estilo: { preenchimento: "#E67E22", opacidade: 0.9, linha: "#FFFFFF", tamanho: 4 }
+    verificacao: testado
 
   - id: trajetos_onibus
-    ativa: false
+    ativa: true
     fonte: sptrans
-    titulo: "Trajetos de ônibus (GTFS shapes)"
+    titulo: "Trajetos das linhas (GTFS SPTrans)"
+    descricao: "Trajetos do GTFS estático da SPTrans (shapes.txt), com a linha e o sentido de trips.txt e routes.txt, recortados pelo limite municipal."
     tipo_acesso: gtfs
-    url: null
+    url_origem: "https://www.sptrans.com.br/desenvolvedores/"
+    url: "https://www.sptrans.com.br/umbraco/Surface/PerfilDesenvolvedor/BaixarGTFS?memberName=sptrans"
+    url_espelho: "https://files.mobilitydatabase.org/mdb-8/latest.zip"
     gtfs_arquivo: shapes.txt
+    formato: "GTFS (ZIP com CSV)"
     geometria: linha
     cobertura_fonte: ampla
-    crs_original: 4326
-    verificacao: a_confirmar
-    observacao: "Linhas montadas a partir do shapes.txt e recortadas pelo limite. O GeoSampa tem geoportal:linha_onibus (2324 feições)."
+    chave_unica: [shape_id]
+    data_referencia: "versão do feed baixada na coleta"
+    periodicidade: "sem calendário fixo (o feed é republicado quando a rede muda)"
+    min_registros: 1500
+    estilo: { linha: "#AF601A", largura: 0.7 }
+    verificacao: testado
+    observacao: "O feed inclui linhas de metrô e trem (route_type 1 e 2), que foram mantidas. Trechos fora do município são cortados no limite."

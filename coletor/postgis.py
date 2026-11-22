@@ -138,6 +138,60 @@ def registrar_coleta(
                "final": final, "fora": fora, "sha": sha256, "msg": (mensagem or "")[:2000] or None})
 
 
+def ultimo_sha_ok(engine: Engine, camada: str) -> str | None:
+    """Hash da fonte na última coleta que terminou bem."""
+    with engine.connect() as con:
+        return con.execute(text("""
+            SELECT sha256_fonte FROM meta.coletas
+            WHERE camada = :c AND status = 'ok' AND sha256_fonte IS NOT NULL
+            ORDER BY id DESC LIMIT 1
+        """), {"c": camada}).scalar()
+
+
+def restaurar_anterior(engine: Engine, schema: str, tabela: str) -> dict[str, int]:
+    """
+    Volta a versão guardada em <tabela>__anterior. A que estava publicada passa a ser
+    a anterior, então rodar de novo desfaz a restauração.
+    """
+    anterior = f"{tabela}__anterior"
+    if not tabela_existe(engine, schema, anterior):
+        raise ErroCarga(f"não há versão anterior de {schema}.{tabela} para restaurar")
+    s, t, a = _q(engine, schema), _q(engine, tabela), _q(engine, anterior)
+    troca = _q(engine, f"{tabela}__troca")
+    with engine.begin() as con:
+        atual = con.execute(text("SELECT to_regclass(:n)"), {"n": f"{schema}.{tabela}"}).scalar()
+        if atual:
+            con.execute(text(f"ALTER TABLE {s}.{t} RENAME TO {troca}"))
+        con.execute(text(f"ALTER TABLE {s}.{a} RENAME TO {t}"))
+        if atual:
+            con.execute(text(f"ALTER TABLE {s}.{troca} RENAME TO {a}"))
+        n_atual = con.execute(text(f"SELECT count(*) FROM {s}.{t}")).scalar()
+        n_ant = con.execute(text(f"SELECT count(*) FROM {s}.{a}")).scalar() if atual else 0
+    return {"registros_publicados": int(n_atual), "registros_anterior": int(n_ant)}
+
+
+def auditar_tabela(engine: Engine, schema: str, tabela: str, *, limite: str | None,
+                   tolerancia_m: float) -> dict[str, Any]:
+    """Contagem, SRID, geometrias inválidas, duplicadas e feições fora do limite (com a tolerância)."""
+    s, t = _q(engine, schema), _q(engine, tabela)
+    with engine.connect() as con:
+        r = con.execute(text(f"""
+            SELECT count(*) AS n,
+                   count(*) FILTER (WHERE NOT ST_IsValid(geom)) AS invalidas,
+                   count(*) - count(DISTINCT ST_AsBinary(geom)) AS geom_repetidas
+            FROM {s}.{t}
+        """)).mappings().one()
+        srid = con.execute(text("SELECT Find_SRID(:s, :t, 'geom')"), {"s": schema, "t": tabela}).scalar()
+        fora = None
+        if limite:
+            fora = con.execute(text(f"""
+                WITH zona AS (SELECT ST_Buffer(ST_Union(geom), :tol) AS g FROM {s}.{_q(engine, limite)})
+                SELECT count(*) FROM {s}.{t} x, zona WHERE NOT ST_CoveredBy(x.geom, zona.g)
+            """), {"tol": tolerancia_m}).scalar()
+    return {"registros": int(r["n"]), "srid": int(srid), "invalidas": int(r["invalidas"]),
+            "geometrias_repetidas": int(r["geom_repetidas"]), "fora_do_limite": None if fora is None else int(fora)}
+
+
 def ler_camada(engine: Engine, schema: str, tabela: str) -> gpd.GeoDataFrame:
     return gpd.read_postgis(f"SELECT * FROM {_q(engine, schema)}.{_q(engine, tabela)}", engine, geom_col="geom")
 

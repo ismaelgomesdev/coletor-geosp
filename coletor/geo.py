@@ -132,18 +132,30 @@ def recortar_ou_filtrar(
     """
     recortar: para fonte de cobertura ampla. Descarta o que está fora e corta linhas e
         polígonos pelo limite.
-    filtrar: para fonte que já é municipal. Não mexe na geometria, só descarta o que
-        está fora do limite mais a tolerância (os limites do IBGE e da Prefeitura não batem).
+    filtrar: para fonte que já é municipal. Descarta o que está fora do limite mais a
+        tolerância e não mexe no que cabe nessa faixa (os limites do IBGE e da Prefeitura
+        não batem). Linha ou polígono que passa da tolerância continua para fora do
+        município de verdade (rio, parque estadual) e é cortado no limite.
     """
     entrada = len(gdf)
     geom = gdf.geometry.name
     if modo == "filtrar":
         zona = shapely.buffer(limite_union, tolerancia_m)
         shapely.prepare(zona)
-        manter = shapely.intersects(gdf.geometry.values, zona)
-        saida = gdf[manter].copy()
+        saida = gdf[shapely.intersects(gdf.geometry.values, zona)].copy()
+        alteradas = 0
+        if familia != "ponto" and len(saida):
+            originais = saida.geometry.values
+            passam = ~shapely.covers(zona, originais)
+            if passam.any():
+                novas = list(originais)
+                for i, g in zip(passam.nonzero()[0], shapely.intersection(originais[passam], limite_union)):
+                    novas[i] = normalizar_multi(g, familia)
+                alteradas = int(passam.sum())
+                saida = saida.set_geometry(gpd.GeoSeries(novas, index=saida.index, crs=saida.crs, name=geom))
+                saida = saida[saida.geometry.notna()].copy()
         return saida, {"entrada": entrada, "saida": len(saida),
-                       "removidas_fora": entrada - len(saida), "geometrias_alteradas": 0}
+                       "removidas_fora": entrada - len(saida), "geometrias_alteradas": alteradas}
     if modo != "recortar":
         raise ErroGeo(f"modo de recorte desconhecido: {modo}")
 
@@ -153,9 +165,13 @@ def recortar_ou_filtrar(
     alteradas = 0
     if familia != "ponto" and len(gdf):
         originais = gdf.geometry.values
-        cortadas = shapely.intersection(originais, limite_union)
-        novas = [normalizar_multi(g, familia) for g in cortadas]
-        alteradas = int((~shapely.equals(originais, [g if g is not None else shapely.Point() for g in novas])).sum())
+        # só corta o que cruza a divisa; o que está inteiro dentro fica igual (e o corte é o passo mais lento)
+        cruzam = ~shapely.contains_properly(limite_union, originais)
+        novas = list(originais)
+        for i, g in zip(cruzam.nonzero()[0], shapely.intersection(originais[cruzam], limite_union)):
+            novas[i] = normalizar_multi(g, familia)
+        alteradas = int(sum(1 for i in cruzam.nonzero()[0]
+                            if novas[i] is None or not shapely.equals(originais[i], novas[i])))
         gdf = gdf.set_geometry(gpd.GeoSeries(novas, index=gdf.index, crs=gdf.crs, name=geom))
         gdf = gdf[gdf.geometry.notna()].copy()
     return gdf, {"entrada": entrada, "saida": len(gdf),
@@ -170,11 +186,17 @@ def verificar_limite(gdf: gpd.GeoDataFrame, limite_union, tolerancia_m: float) -
     shapely.prepare(zona)
     dentro = shapely.covers(zona, gdf.geometry.values)
     fora = ~dentro
-    dist = shapely.distance(gdf.geometry.values[fora], limite_union) if fora.any() else []
+    # distância do ponto mais afastado da parte que sai do limite (para polígono que cruza a
+    # divisa a distância da geometria inteira seria zero e não diria nada)
+    dist = []
+    for g in gdf.geometry.values[fora]:
+        resto = shapely.difference(g, limite_union)
+        pts = shapely.points(shapely.get_coordinates(resto if not resto.is_empty else g))
+        dist.append(float(shapely.distance(pts, limite_union).max()))
     return {
         "total": int(len(gdf)),
         "fora": int(fora.sum()),
-        "max_distancia_m": round(float(max(dist)), 2) if len(dist) else 0.0,
+        "max_distancia_m": round(max(dist), 2) if dist else 0.0,
     }
 
 

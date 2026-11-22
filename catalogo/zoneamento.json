@@ -1,0 +1,116 @@
+{
+  "id": "zoneamento",
+  "titulo": "Zoneamento (Lei 18.177/2024, mapa 1)",
+  "descricao": "Perímetros das zonas do Mapa 1 da Lei nº 18.177/2024, Lei de Parcelamento, Uso e Ocupação do Solo (LPUOS) vigente.",
+  "orgao_produtor": "Prefeitura do Município de São Paulo, SMUL / Coordenadoria de Legislação de Uso e Ocupação do Solo (DEUSO); distribuição pela Geoinfo/SMUL",
+  "url_origem": "https://geosampa.prefeitura.sp.gov.br",
+  "url_metadados": "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/afc0cff0-933f-4bd1-8269-cf4ac3762571",
+  "url_download": "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs?typeName=geoportal:perimetro_zona_lei_18177_24",
+  "licenca": "Uso livre, pessoal ou comercial, e redistribuição permitida com crédito ao autor original (Geoinfo/SMUL), conforme a página Informações da Cidade da SMUL. Os campos de licença dos metadados no GeoNetwork estão vazios.",
+  "url_licenca": "https://prefeitura.sp.gov.br/licenciamento/desenvolvimento_urbano/dados_estatisticos/info_cidade/",
+  "atribuicao": "Fonte: Prefeitura do Município de São Paulo / SMUL, GeoSampa",
+  "data_referencia": "revisão do metadado em 28/03/2025",
+  "periodicidade": "sem previsão (muda com a lei)",
+  "data_coleta": "2026-11-22T18:22:23+00:00",
+  "data_atualizacao_orgao": "2025-03-28",
+  "crs_original": "EPSG:31983",
+  "crs_final": "EPSG:31983",
+  "cobertura_territorial": "Município de São Paulo (IBGE 3550308)",
+  "formato": "WFS (GeoJSON)",
+  "quantidade_registros": 61775,
+  "sha256_fonte": "4d53d3717180e9eb9a7d478c2c0efacb1e6cdd53c23ce31bfdd09255dddf1280",
+  "verificacao_fonte": "testado",
+  "observacao": "Existe também geoportal:perimetro_zona_lei_18081_24. Usei a da Lei 18.177/2024 porque o GeoSampa a descreve como a LPUOS vigente.",
+  "dicionario_atributos": [
+    {
+      "nome": "id",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "perimetro_zona_lei_18177_24.500001"
+    },
+    {
+      "nome": "cd_identificador",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "500001"
+    },
+    {
+      "nome": "tx_zoneamento_perimetro",
+      "tipo": "str",
+      "nulos": 10714,
+      "exemplo": "Clubes Esportivos Sociais"
+    },
+    {
+      "nome": "tx_observacao_perimetro",
+      "tipo": "str",
+      "nulos": 61714,
+      "exemplo": "Item 16 das razões de veto"
+    },
+    {
+      "nome": "cd_zoneamento_perimetro",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "AC-1"
+    },
+    {
+      "nome": "cd_tipo_legislacao_zoneamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "L"
+    },
+    {
+      "nome": "cd_numero_legislacao_zoneamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "18177"
+    },
+    {
+      "nome": "an_legislacao_zoneamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "2024"
+    },
+    {
+      "nome": "dt_atualizacao",
+      "tipo": "datetime64[ms, UTC]",
+      "nulos": 0,
+      "exemplo": "2025-03-28 03:00:00+00:00"
+    },
+    {
+      "nome": "cd_usuario_atualizacao",
+      "tipo": "object",
+      "nulos": 61775,
+      "exemplo": null
+    }
+  ],
+  "regras_transformacao": [
+    "Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'",
+    "Pedido ao WFS em EPSG:4326 e reprojetado para EPSG:31983",
+    "Geometrias nulas e vazias removidas, inválidas reparadas com make_valid, convertidas para 2D e Multi*",
+    "Filtro espacial pelo limite municipal com tolerância de 500 m; o que cabe na faixa não é alterado e linhas e polígonos que passam dela são cortados no limite (10 cortados nesta coleta)",
+    "Duplicidades removidas pela chave ['cd_identificador']"
+  ],
+  "qualidade": {
+    "registros_lidos": 61784,
+    "crs_arquivo": "EPSG:4326",
+    "reparo": {
+      "nulas_ou_vazias": 0,
+      "invalidas_reparadas": 95,
+      "descartadas_apos_reparo": 0
+    },
+    "recorte": {
+      "modo": "filtrar",
+      "entrada": 61784,
+      "saida": 61775,
+      "removidas_fora": 9,
+      "geometrias_alteradas": 10
+    },
+    "duplicidades_removidas": 0,
+    "qc_fora_do_limite": {
+      "total": 61775,
+      "fora": 0,
+      "max_distancia_m": 0.0
+    },
+    "registros_final": 61775
+  }
+}

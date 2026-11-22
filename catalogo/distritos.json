@@ -1,0 +1,165 @@
+{
+  "id": "distritos",
+  "titulo": "Distritos municipais",
+  "descricao": "Os 96 distritos do município, criados pela Lei nº 11.220/1992.",
+  "orgao_produtor": "Prefeitura do Município de São Paulo, SMUL / Coordenadoria de Produção e Análise de Informação (Geoinfo)",
+  "url_origem": "https://geosampa.prefeitura.sp.gov.br",
+  "url_metadados": "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/51f75eab-6d90-451e-9f80-c21c1ac72630",
+  "url_download": "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs?typeName=geoportal:distrito_municipal",
+  "licenca": "Uso livre, pessoal ou comercial, e redistribuição permitida com crédito ao autor original (Geoinfo/SMUL), conforme a página Informações da Cidade da SMUL. Os campos de licença dos metadados no GeoNetwork estão vazios.",
+  "url_licenca": "https://prefeitura.sp.gov.br/licenciamento/desenvolvimento_urbano/dados_estatisticos/info_cidade/",
+  "atribuicao": "Fonte: Prefeitura do Município de São Paulo / SMUL, GeoSampa",
+  "data_referencia": "revisão do metadado em 16/11/2026",
+  "periodicidade": "quando necessário",
+  "data_coleta": "2026-11-22T18:03:30+00:00",
+  "data_atualizacao_orgao": "2026-11-16",
+  "crs_original": "EPSG:31983",
+  "crs_final": "EPSG:31983",
+  "cobertura_territorial": "Município de São Paulo (IBGE 3550308)",
+  "formato": "WFS (GeoJSON)",
+  "quantidade_registros": 96,
+  "sha256_fonte": "ec8fa3a04014c3da3851f1c2e2506af29b9a3d88ee188e2b4fe2acc43c632740",
+  "verificacao_fonte": "testado",
+  "observacao": null,
+  "dicionario_atributos": [
+    {
+      "nome": "id",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "distrito_municipal.8583394"
+    },
+    {
+      "nome": "cd_identificador_distrito",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "8583394"
+    },
+    {
+      "nome": "cd_identificador_subprefeitura",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "4"
+    },
+    {
+      "nome": "cd_distrito_municipal",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "51"
+    },
+    {
+      "nome": "nm_distrito_municipal",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "MANDAQUI"
+    },
+    {
+      "nome": "sg_distrito_municipal",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "MAN"
+    },
+    {
+      "nome": "tx_escala",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "1:5000"
+    },
+    {
+      "nome": "sg_fonte_original",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "GEOGSG"
+    },
+    {
+      "nome": "dt_criacao",
+      "tipo": "datetime64[ms]",
+      "nulos": 0,
+      "exemplo": "2023-11-30 00:00:00"
+    },
+    {
+      "nome": "dt_atualizacao",
+      "tipo": "datetime64[ms, UTC]",
+      "nulos": 0,
+      "exemplo": "2026-11-16 21:21:03.165000+00:00"
+    },
+    {
+      "nome": "cd_usuario_atualizacao",
+      "tipo": "object",
+      "nulos": 96,
+      "exemplo": null
+    },
+    {
+      "nome": "cd_tipo_discrepancia",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "199299399"
+    },
+    {
+      "nome": "qt_area_quilometro",
+      "tipo": "float64",
+      "nulos": 0,
+      "exemplo": "13.248"
+    },
+    {
+      "nome": "qt_area_metro",
+      "tipo": "float64",
+      "nulos": 0,
+      "exemplo": "13248051.57"
+    },
+    {
+      "nome": "cd_regiao_05",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "3"
+    },
+    {
+      "nome": "nm_regiao_05",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Norte"
+    },
+    {
+      "nome": "cd_regiao_08",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "5"
+    },
+    {
+      "nome": "nm_regiao_08",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Norte 1"
+    }
+  ],
+  "regras_transformacao": [
+    "Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'",
+    "Pedido ao WFS em EPSG:4326 e reprojetado para EPSG:31983",
+    "Geometrias nulas e vazias removidas, inválidas reparadas com make_valid, convertidas para 2D e Multi*",
+    "Filtro espacial pelo limite municipal com tolerância de 500 m; o que cabe na faixa não é alterado e linhas e polígonos que passam dela são cortados no limite (0 cortados nesta coleta)",
+    "Duplicidades removidas pela chave ['cd_distrito_municipal']"
+  ],
+  "qualidade": {
+    "registros_lidos": 96,
+    "crs_arquivo": "EPSG:4326",
+    "reparo": {
+      "nulas_ou_vazias": 0,
+      "invalidas_reparadas": 2,
+      "descartadas_apos_reparo": 0
+    },
+    "recorte": {
+      "modo": "filtrar",
+      "entrada": 96,
+      "saida": 96,
+      "removidas_fora": 0,
+      "geometrias_alteradas": 0
+    },
+    "duplicidades_removidas": 0,
+    "qc_fora_do_limite": {
+      "total": 96,
+      "fora": 0,
+      "max_distancia_m": 0.0
+    },
+    "area_km2": 1522.53,
+    "registros_final": 96
+  }
+}

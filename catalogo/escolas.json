@@ -1,0 +1,200 @@
+{
+  "id": "escolas",
+  "titulo": "Escolas públicas de ensino fundamental e médio",
+  "descricao": "Unidades da rede pública de ensino fundamental e médio (municipais e estaduais).",
+  "orgao_produtor": "Prefeitura do Município de São Paulo, SMUL / Coordenadoria de Produção e Análise de Informação (Geoinfo)",
+  "url_origem": "https://geosampa.prefeitura.sp.gov.br",
+  "url_metadados": "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/c6ec4473-7c4b-4f97-8bbf-787c3f7b7055",
+  "url_download": "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs?typeName=geoportal:equipamento_educacao_rede_publica",
+  "licenca": "Uso livre, pessoal ou comercial, e redistribuição permitida com crédito ao autor original (Geoinfo/SMUL), conforme a página Informações da Cidade da SMUL. Os campos de licença dos metadados no GeoNetwork estão vazios.",
+  "url_licenca": "https://prefeitura.sp.gov.br/licenciamento/desenvolvimento_urbano/dados_estatisticos/info_cidade/",
+  "atribuicao": "Fonte: Prefeitura do Município de São Paulo / SMUL, GeoSampa",
+  "data_referencia": "revisão do metadado em 24/06/2025",
+  "periodicidade": "anual",
+  "data_coleta": "2026-11-22T18:22:36+00:00",
+  "data_atualizacao_orgao": null,
+  "crs_original": "EPSG:31983",
+  "crs_final": "EPSG:31983",
+  "cobertura_territorial": "Município de São Paulo (IBGE 3550308)",
+  "formato": "WFS (GeoJSON)",
+  "quantidade_registros": 1597,
+  "sha256_fonte": "204a894f05125a7c05ac1d6ac4fdcfc8c37c69554a9fc4c57b355d5fe3009822",
+  "verificacao_fonte": "testado",
+  "observacao": "A educação infantil está em outra camada (geoportal:equipamento_educacao_infantil_rede_publica).",
+  "dicionario_atributos": [
+    {
+      "nome": "id",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "equipamento_educacao_rede_publica.50001"
+    },
+    {
+      "nome": "cd_identificador",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "50001"
+    },
+    {
+      "nome": "cd_identificador_tema_equipamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "4"
+    },
+    {
+      "nome": "nm_tema_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "EDUCACAO"
+    },
+    {
+      "nome": "cd_identificador_rede_equipamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "0"
+    },
+    {
+      "nome": "nm_rede_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "SEM REDE"
+    },
+    {
+      "nome": "tx_rede_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Sem descrição"
+    },
+    {
+      "nome": "cd_identificador_tipo_equipamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "108"
+    },
+    {
+      "nome": "nm_tipo_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "EE"
+    },
+    {
+      "nome": "tx_tipo_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "EE"
+    },
+    {
+      "nome": "cd_identificador_classe_equipamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "2"
+    },
+    {
+      "nome": "nm_classe_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "REDE PUBLICA ENSINO FUNDAMENTAL/MEDIO"
+    },
+    {
+      "nome": "tx_classe_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "REDE PUBLICA ENSINO FUNDAMENTAL/MEDIO"
+    },
+    {
+      "nome": "cd_identificador_esfera_administrativa_equipamento",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "1"
+    },
+    {
+      "nome": "nm_esfera_administrativa_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "ESTADUAL-SE"
+    },
+    {
+      "nome": "tx_esfera_administrativa_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "REDE ESTADUAL VINCULADA A SECRETARIA DE "
+    },
+    {
+      "nome": "cd_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "35000012"
+    },
+    {
+      "nome": "nm_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "AYRES DE MOURA PROFESSOR"
+    },
+    {
+      "nome": "tx_endereco_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "ARTUR ORLANDO, 907"
+    },
+    {
+      "nome": "nm_bairro_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "VILA JAGUARA"
+    },
+    {
+      "nome": "cd_cep_equipamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "05118-000"
+    },
+    {
+      "nome": "tx_horario_funcionamento",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": ""
+    },
+    {
+      "nome": "tx_numero_telefone",
+      "tipo": "str",
+      "nulos": 18,
+      "exemplo": "36251934"
+    },
+    {
+      "nome": "cd_equipamento_base_origem",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "35000012"
+    }
+  ],
+  "regras_transformacao": [
+    "Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'",
+    "Pedido ao WFS em EPSG:4326 e reprojetado para EPSG:31983",
+    "Geometrias nulas e vazias removidas, inválidas reparadas com make_valid, convertidas para 2D e Multi*",
+    "Filtro espacial pelo limite municipal com tolerância de 500 m; o que cabe na faixa não é alterado e linhas e polígonos que passam dela são cortados no limite (0 cortados nesta coleta)",
+    "Duplicidades removidas pela chave ['cd_identificador']"
+  ],
+  "qualidade": {
+    "registros_lidos": 1597,
+    "crs_arquivo": "EPSG:4326",
+    "reparo": {
+      "nulas_ou_vazias": 0,
+      "invalidas_reparadas": 0,
+      "descartadas_apos_reparo": 0
+    },
+    "recorte": {
+      "modo": "filtrar",
+      "entrada": 1597,
+      "saida": 1597,
+      "removidas_fora": 0,
+      "geometrias_alteradas": 0
+    },
+    "duplicidades_removidas": 0,
+    "qc_fora_do_limite": {
+      "total": 1597,
+      "fora": 0,
+      "max_distancia_m": 0.0
+    },
+    "registros_final": 1597
+  }
+}

@@ -4,12 +4,13 @@ __pycache__/
 .pytest_cache/
 *.part
 
-# dados e saídas geradas pelo coletor
+# dados e logs gerados pelo coletor
 dados/
 logs/
-catalogo/
 
-# documentos, relatórios e evidências
-docs/
+# documentos: só o catálogo de fontes e as evidências vão para o repositório
+docs/*
+!docs/catalogo_fontes.md
+!docs/evidencias/
 *.docx
 ~$*

@@ -1,0 +1,159 @@
+{
+  "id": "subprefeituras",
+  "titulo": "Subprefeituras",
+  "descricao": "As 32 subprefeituras, criadas pela Lei nº 13.339/2002, com limites que respeitam a divisão distrital.",
+  "orgao_produtor": "Prefeitura do Município de São Paulo, SMUL / Coordenadoria de Produção e Análise de Informação (Geoinfo)",
+  "url_origem": "https://geosampa.prefeitura.sp.gov.br",
+  "url_metadados": "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/289e684e-b2be-453d-8d2d-68ec629cd3dc",
+  "url_download": "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs?typeName=geoportal:subprefeitura",
+  "licenca": "Uso livre, pessoal ou comercial, e redistribuição permitida com crédito ao autor original (Geoinfo/SMUL), conforme a página Informações da Cidade da SMUL. Os campos de licença dos metadados no GeoNetwork estão vazios.",
+  "url_licenca": "https://prefeitura.sp.gov.br/licenciamento/desenvolvimento_urbano/dados_estatisticos/info_cidade/",
+  "atribuicao": "Fonte: Prefeitura do Município de São Paulo / SMUL, GeoSampa",
+  "data_referencia": "revisão do metadado em 16/11/2026",
+  "periodicidade": "quando necessário",
+  "data_coleta": "2026-11-22T18:03:45+00:00",
+  "data_atualizacao_orgao": "2026-11-16",
+  "crs_original": "EPSG:31983",
+  "crs_final": "EPSG:31983",
+  "cobertura_territorial": "Município de São Paulo (IBGE 3550308)",
+  "formato": "WFS (GeoJSON)",
+  "quantidade_registros": 32,
+  "sha256_fonte": "9182b25cef565f32ad48f99e1a4f600e4b5a7fd34f98d1d7111e562c26385e2e",
+  "verificacao_fonte": "testado",
+  "observacao": null,
+  "dicionario_atributos": [
+    {
+      "nome": "id",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "subprefeitura.1"
+    },
+    {
+      "nome": "cd_identificador_subprefeitura",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "1"
+    },
+    {
+      "nome": "cd_subprefeitura",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "02"
+    },
+    {
+      "nome": "nm_subprefeitura",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "PIRITUBA-JARAGUA"
+    },
+    {
+      "nome": "tx_escala",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "1:5000"
+    },
+    {
+      "nome": "sg_fonte_original",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "GEOGSG"
+    },
+    {
+      "nome": "dt_criacao",
+      "tipo": "datetime64[ms]",
+      "nulos": 0,
+      "exemplo": "2023-11-30 00:00:00"
+    },
+    {
+      "nome": "cd_tipo_discrepancia",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "100200300"
+    },
+    {
+      "nome": "dt_atualizacao",
+      "tipo": "datetime64[ms, UTC]",
+      "nulos": 0,
+      "exemplo": "2026-11-16 21:23:08.181000+00:00"
+    },
+    {
+      "nome": "cd_usuario_atualizacao",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": ""
+    },
+    {
+      "nome": "sg_subprefeitura",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "PJ"
+    },
+    {
+      "nome": "qt_area_quilometro",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "55"
+    },
+    {
+      "nome": "qt_area_metro",
+      "tipo": "float64",
+      "nulos": 0,
+      "exemplo": "55019791.68"
+    },
+    {
+      "nome": "cd_regiao_05",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "3"
+    },
+    {
+      "nome": "nm_regiao_05",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Norte"
+    },
+    {
+      "nome": "cd_regiao_08",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "4"
+    },
+    {
+      "nome": "nm_regiao_08",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Norte 2"
+    }
+  ],
+  "regras_transformacao": [
+    "Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'",
+    "Pedido ao WFS em EPSG:4326 e reprojetado para EPSG:31983",
+    "Geometrias nulas e vazias removidas, inválidas reparadas com make_valid, convertidas para 2D e Multi*",
+    "Filtro espacial pelo limite municipal com tolerância de 500 m; o que cabe na faixa não é alterado e linhas e polígonos que passam dela são cortados no limite (0 cortados nesta coleta)",
+    "Duplicidades removidas pela chave ['cd_subprefeitura']"
+  ],
+  "qualidade": {
+    "registros_lidos": 32,
+    "crs_arquivo": "EPSG:4326",
+    "reparo": {
+      "nulas_ou_vazias": 0,
+      "invalidas_reparadas": 0,
+      "descartadas_apos_reparo": 0
+    },
+    "recorte": {
+      "modo": "filtrar",
+      "entrada": 32,
+      "saida": 32,
+      "removidas_fora": 0,
+      "geometrias_alteradas": 0
+    },
+    "duplicidades_removidas": 0,
+    "qc_fora_do_limite": {
+      "total": 32,
+      "fora": 0,
+      "max_distancia_m": 0.0
+    },
+    "area_km2": 1522.53,
+    "registros_final": 32
+  }
+}

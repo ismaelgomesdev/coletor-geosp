@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import time
 import xml.etree.ElementTree as ET
 import zipfile
@@ -185,11 +186,15 @@ def baixar_wfs(
     versao: str = "1.0.0",
     srs: str = "EPSG:4326",
     pagina: int = 5000,
+    pausa: float = 0,
     sessao: requests.Session | None = None,
     tentativas: int = 4,
     espera: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
-    """Baixa uma camada WFS como GeoJSON. Na 2.0 pagina; na 1.x vem tudo de uma vez."""
+    """Baixa uma camada WFS como GeoJSON. Na 2.0 pagina; na 1.x vem tudo de uma vez.
+
+    pausa: segundos entre uma página e outra (o servidor do GeoSampa bloqueia rajadas).
+    """
     sessao = sessao or nova_sessao()
     destino.parent.mkdir(parents=True, exist_ok=True)
     v2 = not versao.startswith("1.")
@@ -206,15 +211,28 @@ def baixar_wfs(
         params = dict(base)
         if v2:
             params.update({"count": pagina, "startIndex": inicio})
-        r = _com_tentativas(
-            lambda p=params: sessao.get(wfs_url, params=p, timeout=(15, 300)),
-            tentativas=tentativas, espera=espera, descricao=f"WFS {type_name} (início {inicio})",
-        )
-        try:
-            corpo = json.loads(r.content)
-        except ValueError as exc:
-            trecho = r.text[:300].replace("\n", " ")
-            raise ErroFonte(f"WFS {type_name}: resposta não é JSON ({trecho})") from exc
+        for n in range(1, tentativas + 1):
+            r = _com_tentativas(
+                lambda p=params: sessao.get(wfs_url, params=p, timeout=(15, 300)),
+                tentativas=tentativas, espera=espera, descricao=f"WFS {type_name} (início {inicio})",
+            )
+            try:
+                corpo = json.loads(r.content)
+                break
+            except ValueError as exc:
+                trecho = r.text[:300].replace("\n", " ")
+                # JSON que começa certo e quebra no meio é resposta cortada pelo servidor: vale repetir.
+                # Qualquer outra coisa (XML de erro, HTML de bloqueio) não melhora repetindo.
+                # O GeoServer às vezes começa o JSON e, ao dar erro no meio, emenda um ExceptionReport.
+                erro = re.search(rb"<ows:ExceptionText>(.*?)</ows:ExceptionText>", r.content, re.S)
+                if erro:
+                    texto = " ".join(erro.group(1).decode("utf-8", "replace").split())[:300]
+                    raise ErroFonte(f"WFS {type_name} (início {inicio}): o servidor devolveu erro no meio da "
+                                    f"resposta: {texto}") from exc
+                if not r.content.lstrip().startswith(b"{") or n == tentativas:
+                    raise ErroFonte(f"WFS {type_name}: resposta não é JSON ({trecho})") from exc
+                log.warning("WFS %s (início %d): resposta cortada, tentativa %d/%d", type_name, inicio, n, tentativas)
+                espera(2 ** n)
         if corpo.get("type") != "FeatureCollection":
             raise ErroFonte(f"WFS {type_name}: resposta não é FeatureCollection")
         lote = corpo.get("features", [])
@@ -225,13 +243,19 @@ def baixar_wfs(
         if not v2 or len(lote) < pagina:
             break
         inicio += pagina
+        if pausa:
+            espera(pausa)
 
     if not feicoes:
         raise ErroFonte(f"WFS {type_name}: nenhuma feição retornada")
     if esperado is not None and len(feicoes) < esperado:
         raise ErroFonte(f"WFS {type_name}: download incompleto ({len(feicoes)} de {esperado})")
 
-    conteudo = json.dumps({"type": "FeatureCollection", "features": feicoes}, ensure_ascii=False).encode("utf-8")
+    colecao: dict[str, Any] = {"type": "FeatureCollection", "features": feicoes}
+    if srs.upper() not in {"EPSG:4326", "CRS:84"}:
+        # sem isso o GDAL lê o GeoJSON como se estivesse em graus (padrão do formato)
+        colecao["crs"] = {"type": "name", "properties": {"name": f"urn:ogc:def:crs:EPSG::{srs.split(':')[-1]}"}}
+    conteudo = json.dumps(colecao, ensure_ascii=False).encode("utf-8")
     parcial = destino.with_suffix(destino.suffix + ".part")
     parcial.write_bytes(conteudo)
     parcial.replace(destino)

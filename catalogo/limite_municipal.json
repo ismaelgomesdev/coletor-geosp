@@ -1,0 +1,143 @@
+{
+  "id": "limite_municipal",
+  "titulo": "Limite municipal de São Paulo",
+  "descricao": "Limite do município de São Paulo (código IBGE 3550308), extraído da malha municipal de SP.",
+  "orgao_produtor": "Instituto Brasileiro de Geografia e Estatística (IBGE)",
+  "url_origem": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
+  "url_metadados": null,
+  "url_download": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2024/UFs/SP/SP_Municipios_2024.zip",
+  "licenca": "Dado público de uso livre com citação obrigatória do IBGE como fonte, regra que aparece nos termos de uso das bases cartográficas do IBGE. Não encontrei um termo próprio para as malhas.",
+  "url_licenca": "https://geoftp.ibge.gov.br/cartas_e_mapas/bases_cartograficas_continuas/bc250/versao2019/informacoes_tecnicas/BC250_termo_uso_2019.pdf",
+  "atribuicao": "Fonte: IBGE",
+  "data_referencia": "2024",
+  "periodicidade": "anual",
+  "data_coleta": "2026-11-22T18:02:13+00:00",
+  "data_atualizacao_orgao": "Tue, 29 Apr 2025 13:01:20 GMT",
+  "crs_original": "EPSG:4674",
+  "crs_final": "EPSG:31983",
+  "cobertura_territorial": "Município de São Paulo (IBGE 3550308)",
+  "formato": "Shapefile (ZIP)",
+  "quantidade_registros": 1,
+  "sha256_fonte": "92a54d06e6f5a9749368e522861b785eae8c797329c9fa09cbb1a0696319d8e3",
+  "verificacao_fonte": "testado",
+  "observacao": null,
+  "dicionario_atributos": [
+    {
+      "nome": "cd_mun",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "3550308"
+    },
+    {
+      "nome": "nm_mun",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "São Paulo"
+    },
+    {
+      "nome": "cd_rgi",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "350001"
+    },
+    {
+      "nome": "nm_rgi",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "São Paulo"
+    },
+    {
+      "nome": "cd_rgint",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "3501"
+    },
+    {
+      "nome": "nm_rgint",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "São Paulo"
+    },
+    {
+      "nome": "cd_uf",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "35"
+    },
+    {
+      "nome": "nm_uf",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "São Paulo"
+    },
+    {
+      "nome": "sigla_uf",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "SP"
+    },
+    {
+      "nome": "cd_regia",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "3"
+    },
+    {
+      "nome": "nm_regia",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Sudeste"
+    },
+    {
+      "nome": "sigla_rg",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "SE"
+    },
+    {
+      "nome": "cd_concu",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "3550308"
+    },
+    {
+      "nome": "nm_concu",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "São Paulo/SP"
+    },
+    {
+      "nome": "area_km2",
+      "tipo": "float64",
+      "nulos": 0,
+      "exemplo": "1521.202"
+    }
+  ],
+  "regras_transformacao": [
+    "Filtro por atributo CD_MUN = 3550308",
+    "Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'",
+    "Reprojeção de EPSG:4674 para EPSG:31983",
+    "Geometrias nulas e vazias removidas, inválidas reparadas com make_valid, convertidas para 2D e Multi*",
+    "Duplicidades removidas (geometria + atributos idênticos)"
+  ],
+  "qualidade": {
+    "registros_lidos": 1,
+    "crs_arquivo": "EPSG:4674",
+    "reparo": {
+      "nulas_ou_vazias": 0,
+      "invalidas_reparadas": 0,
+      "descartadas_apos_reparo": 0
+    },
+    "recorte": {
+      "observacao": "camada é o próprio limite"
+    },
+    "duplicidades_removidas": 0,
+    "qc_fora_do_limite": {
+      "total": 1,
+      "fora": 0,
+      "max_distancia_m": 0.0
+    },
+    "area_km2": 1521.05,
+    "registros_final": 1
+  }
+}

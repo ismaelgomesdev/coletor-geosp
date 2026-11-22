@@ -5,14 +5,16 @@ import hashlib
 import json
 import logging
 import shutil
+import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import geopandas as gpd
+import pandas as pd
 
-from . import catalogo, fetch, geo, postgis
+from . import catalogo, fetch, geo, gtfs, postgis
 from .config import Config
 from .estilos import gerar_sld
 from .geoserver import GeoServerClient
@@ -27,7 +29,7 @@ class ErroPipeline(RuntimeError):
 @dataclass
 class Resultado:
     camada: str
-    status: str = "falha"          # ok | falha
+    status: str = "falha"          # ok | sem_mudanca | falha
     inicio: str = ""
     fim: str = ""
     etapa_falha: str | None = None
@@ -43,6 +45,31 @@ def _pastas(dir_dados: Path, id_: str) -> dict[str, Path]:
     return p
 
 
+def _srs_wfs(camada: dict, cfg: Config) -> int:
+    """CRS pedido ao WFS. A camada pode trocar o do projeto (ex.: pedir no CRS nativo quando o
+    servidor não consegue reprojetar alguma geometria)."""
+    return int(camada.get("wfs_srs_transporte") or cfg.projeto.get("wfs_srs_transporte", 4326))
+
+
+def _baixar(camada: dict, destino: Path, sessao=None) -> dict:
+    """Baixa da URL oficial; se ela falhar e houver url_espelho, tenta o espelho."""
+    exige_zip = camada["tipo_acesso"] in {"download_zip", "gtfs"}
+    urls = [camada["url"]] + ([camada["url_espelho"]] if camada.get("url_espelho") else [])
+    erros = []
+    for i, url in enumerate(urls):
+        try:
+            info = fetch.baixar_arquivo(url, destino, sessao=sessao)
+            if exige_zip and not zipfile.is_zipfile(destino):
+                raise fetch.ErroFonte(f"download {url}: o arquivo recebido não é ZIP")
+            info["espelho"] = i > 0
+            return info
+        except fetch.ErroFonte as exc:
+            erros.append(str(exc))
+            if i + 1 < len(urls):
+                log.warning("%s: URL oficial falhou (%s); tentando o espelho", camada["id"], exc)
+    raise fetch.ErroFonte("; ".join(erros))
+
+
 def obter(camada: dict, dir_bruto: Path, cfg: Config, sessao=None) -> tuple[Path, dict]:
     acesso = camada["tipo_acesso"]
     if acesso == "arquivo_local":
@@ -56,12 +83,19 @@ def obter(camada: dict, dir_bruto: Path, cfg: Config, sessao=None) -> tuple[Path
         info = fetch.baixar_wfs(
             camada["wfs_url"], camada["type_name"], destino,
             versao=str(camada.get("wfs_versao", "1.0.0")),
-            srs=f"EPSG:{cfg.projeto.get('wfs_srs_transporte', 4326)}", sessao=sessao)
+            srs=f"EPSG:{_srs_wfs(camada, cfg)}",
+            pagina=int(camada.get("wfs_pagina", 5000)), pausa=float(cfg.projeto.get("wfs_pausa_s", 0)),
+            sessao=sessao)
+        return destino, info
+    if acesso == "gtfs":
+        destino = dir_bruto / "gtfs.zip"
+        info = _baixar(camada, destino, sessao)
+        info["last_modified"] = gtfs.data_do_feed(destino)
         return destino, info
     # download_zip | download_arquivo
     nome = Path(camada["url"].split("?")[0]).name or f"{camada['id']}.bin"
     baixado = dir_bruto / nome
-    info = fetch.baixar_arquivo(camada["url"], baixado, sessao=sessao)
+    info = _baixar(camada, baixado, sessao)
     if acesso == "download_zip":
         extr = dir_bruto / "extraido"
         if extr.exists():
@@ -72,10 +106,30 @@ def obter(camada: dict, dir_bruto: Path, cfg: Config, sessao=None) -> tuple[Path
 
 
 def ler(caminho: Path, camada: dict) -> gpd.GeoDataFrame:
+    if camada["tipo_acesso"] == "gtfs":
+        return gtfs.ler(caminho, camada["gtfs_arquivo"])
     kw = {"engine": "pyogrio"}
     if camada.get("encoding"):
         kw["encoding"] = camada["encoding"]
+    filtro = camada.get("filtro_atributo")
+    if filtro:
+        # o filtro vai direto para o GDAL, que evita ler o estado inteiro na memória;
+        # se o nome da coluna não bater, lê tudo e o aplicar_filtro dá o erro certo
+        try:
+            gdf = gpd.read_file(caminho, where=f"{filtro['atributo']} = '{filtro['valor']}'", **kw)
+            if len(gdf):
+                return gdf
+        except Exception as exc:
+            log.warning("filtro na leitura não funcionou (%s); lendo o arquivo inteiro", exc)
     return gpd.read_file(caminho, **kw)
+
+
+def data_atualizacao(gdf: gpd.GeoDataFrame, coluna: str | None) -> str | None:
+    """Maior data de uma coluna de atualização do órgão (ex.: dt_atualizacao), se existir."""
+    if not coluna or coluna not in gdf.columns:
+        return None
+    datas = pd.to_datetime(gdf[coluna], errors="coerce", utc=True).dropna()
+    return datas.max().date().isoformat() if len(datas) else None
 
 
 def aplicar_filtro(gdf: gpd.GeoDataFrame, filtro: dict | None) -> tuple[gpd.GeoDataFrame, str | None]:
@@ -104,7 +158,7 @@ def carregar_limite(cfg: Config, dir_processado: Path) -> gpd.GeoDataFrame:
 
 def executar(
     cfg: Config, id_camada: str, *, env: dict[str, str], dir_dados: Path,
-    engine=None, gs: GeoServerClient | None = None, sessao=None,
+    engine=None, gs: GeoServerClient | None = None, sessao=None, so_se_mudou: bool = False,
 ) -> Resultado:
     camada = cfg.camada(id_camada)
     inicio = datetime.now(timezone.utc)
@@ -120,6 +174,14 @@ def executar(
         etapa = "obter"
         arquivo, fonte_info = obter(camada, pastas["bruto"], cfg, sessao)
 
+        if so_se_mudou and engine is not None:
+            etapa = "comparar_fonte"
+            anterior = postgis.ultimo_sha_ok(engine, id_camada)
+            if anterior and anterior == fonte_info.get("sha256") and postgis.tabela_existe(engine, schema, id_camada):
+                res.status = "sem_mudanca"
+                log.info("%s: fonte igual à da última coleta (sha256 %s...), nada a fazer", id_camada, anterior[:12])
+                return res
+
         etapa = "ler"
         gdf = ler(arquivo, camada)
         lidos = len(gdf)
@@ -134,12 +196,26 @@ def executar(
         gdf, mapa = geo.padronizar_colunas(gdf)
         regras.append("Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'")
 
+        if camada.get("campo_atualizacao"):
+            data = data_atualizacao(gdf, geo.snake(camada["campo_atualizacao"]))
+            if data:
+                fonte_info["last_modified"] = data
+
         etapa = "crs"
-        esperado = int(cfg.projeto.get("wfs_srs_transporte", 4326)) if camada["tipo_acesso"] == "wfs" \
-            else camada.get("crs_original")
+        if camada["tipo_acesso"] == "wfs":
+            esperado = _srs_wfs(camada, cfg)
+        elif camada["tipo_acesso"] == "gtfs":
+            esperado = gtfs.CRS_GTFS
+        else:
+            esperado = camada.get("crs_original")
         gdf, info_crs = geo.padronizar_crs(gdf, esperado, crs_final)
         res.estatisticas["crs_arquivo"] = info_crs["crs_arquivo"]
-        regras.append(f"Reprojeção de {info_crs['crs_arquivo']} para EPSG:{crs_final}")
+        if camada["tipo_acesso"] == "wfs" and info_crs["crs_arquivo"] == f"EPSG:{crs_final}":
+            regras.append(f"Pedido ao WFS já em EPSG:{crs_final}, o CRS nativo da camada, sem reprojeção")
+        elif camada["tipo_acesso"] == "wfs":
+            regras.append(f"Pedido ao WFS em {info_crs['crs_arquivo']} e reprojetado para EPSG:{crs_final}")
+        else:
+            regras.append(f"Reprojeção de {info_crs['crs_arquivo']} para EPSG:{crs_final}")
 
         etapa = "geometrias"
         gdf, rep = geo.reparar_geometrias(gdf, camada["geometria"])
@@ -160,7 +236,9 @@ def executar(
             regras.append(
                 "Recorte pelo limite municipal: o que está fora é descartado e linhas e polígonos são cortados"
                 if modo == "recortar" else
-                f"Filtro espacial pelo limite municipal (tolerância de {tol:g} m), sem alterar geometrias")
+                f"Filtro espacial pelo limite municipal com tolerância de {tol:g} m; o que cabe na faixa não é "
+                f"alterado e linhas e polígonos que passam dela são cortados no limite "
+                f"({rec['geometrias_alteradas']} cortados nesta coleta)")
 
         etapa = "duplicidades"
         gdf, n_dup = geo.remover_duplicidades(gdf, camada.get("chave_unica"))
@@ -202,6 +280,9 @@ def executar(
             "dicionario": geo.dicionario_atributos(gdf), "regras": regras,
             "qualidade": dict(res.estatisticas),
         })
+        if fonte_info.get("espelho"):
+            registro["observacao"] = ((registro.get("observacao") or "") +
+                                      f" Nesta coleta a URL oficial falhou e o arquivo veio do espelho {camada['url_espelho']}.").strip()
         catalogo.salvar_registro(Path(env["dir_catalogo"]), registro)
 
         if gs is not None and engine is not None:

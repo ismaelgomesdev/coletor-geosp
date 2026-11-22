@@ -1,0 +1,74 @@
+{
+  "id": "paradas_onibus",
+  "titulo": "Paradas de ônibus (GTFS SPTrans)",
+  "descricao": "Paradas do GTFS estático da SPTrans (stops.txt) dentro do município.",
+  "orgao_produtor": "São Paulo Transporte S.A. (SPTrans)",
+  "url_origem": "https://www.sptrans.com.br/desenvolvedores/",
+  "url_metadados": null,
+  "url_download": "https://www.sptrans.com.br/umbraco/Surface/PerfilDesenvolvedor/BaixarGTFS?memberName=sptrans",
+  "licenca": "Arquivo distribuído publicamente pela SPTrans na área de desenvolvedores, sem cadastro para o download. O texto dos termos de uso não pôde ser lido (a página responde 403 a acesso automatizado).",
+  "url_licenca": null,
+  "atribuicao": "Fonte: SPTrans",
+  "data_referencia": "versão do feed baixada na coleta",
+  "periodicidade": "sem calendário fixo (o feed é republicado quando a rede muda)",
+  "data_coleta": "2026-11-22T19:03:12+00:00",
+  "data_atualizacao_orgao": "2026-11-22",
+  "crs_original": "EPSG:4326",
+  "crs_final": "EPSG:31983",
+  "cobertura_territorial": "Município de São Paulo (IBGE 3550308)",
+  "formato": "GTFS (ZIP com CSV)",
+  "quantidade_registros": 22133,
+  "sha256_fonte": "060f3f2919c0d0ebfa6ac27b52512923e5bd3e4bbe18c0c2d7dd0f3baf313943",
+  "verificacao_fonte": "testado",
+  "observacao": null,
+  "dicionario_atributos": [
+    {
+      "nome": "stop_id",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "18848"
+    },
+    {
+      "nome": "stop_name",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Clínicas"
+    },
+    {
+      "nome": "stop_desc",
+      "tipo": "str",
+      "nulos": 1433,
+      "exemplo": "Ref.: R Paulina / R Maria Afonso"
+    }
+  ],
+  "regras_transformacao": [
+    "Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'",
+    "Reprojeção de EPSG:4326 para EPSG:31983",
+    "Geometrias nulas e vazias removidas, inválidas reparadas com make_valid, convertidas para 2D e Multi*",
+    "Recorte pelo limite municipal: o que está fora é descartado e linhas e polígonos são cortados",
+    "Duplicidades removidas pela chave ['stop_id']"
+  ],
+  "qualidade": {
+    "registros_lidos": 22270,
+    "crs_arquivo": "EPSG:4326",
+    "reparo": {
+      "nulas_ou_vazias": 0,
+      "invalidas_reparadas": 0,
+      "descartadas_apos_reparo": 0
+    },
+    "recorte": {
+      "modo": "recortar",
+      "entrada": 22270,
+      "saida": 22133,
+      "removidas_fora": 137,
+      "geometrias_alteradas": 0
+    },
+    "duplicidades_removidas": 0,
+    "qc_fora_do_limite": {
+      "total": 22133,
+      "fora": 0,
+      "max_distancia_m": 0.0
+    },
+    "registros_final": 22133
+  }
+}

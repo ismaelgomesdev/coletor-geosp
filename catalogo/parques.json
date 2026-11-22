@@ -1,0 +1,116 @@
+{
+  "id": "parques",
+  "titulo": "Parques e unidades de conservação",
+  "descricao": "Parques municipais e estaduais e unidades de conservação do cadastro de parques (CADPARCS) da SVMA.",
+  "orgao_produtor": "Prefeitura do Município de São Paulo, Secretaria Municipal do Verde e do Meio Ambiente (SVMA) / Divisão de Patrimônio Ambiental; distribuição pela Geoinfo/SMUL",
+  "url_origem": "https://geosampa.prefeitura.sp.gov.br",
+  "url_metadados": "https://metadados.geosampa.prefeitura.sp.gov.br/geonetwork/srv/api/records/48f702b4-f2ea-42f4-bacd-5682ae1731e2",
+  "url_download": "http://wfs.geosampa.prefeitura.sp.gov.br/geoserver/geoportal/wfs?typeName=geoportal:GEOSAMPA_cadparcs_parque_unidade_conservacao",
+  "licenca": "Uso livre, pessoal ou comercial, e redistribuição permitida com crédito ao autor original (Geoinfo/SMUL), conforme a página Informações da Cidade da SMUL. Os campos de licença dos metadados no GeoNetwork estão vazios.",
+  "url_licenca": "https://prefeitura.sp.gov.br/licenciamento/desenvolvimento_urbano/dados_estatisticos/info_cidade/",
+  "atribuicao": "Fonte: Prefeitura do Município de São Paulo / SMUL, GeoSampa",
+  "data_referencia": "criação do metadado em 01/03/2024",
+  "periodicidade": "não planejada",
+  "data_coleta": "2026-11-22T18:22:57+00:00",
+  "data_atualizacao_orgao": null,
+  "crs_original": "EPSG:31983",
+  "crs_final": "EPSG:31983",
+  "cobertura_territorial": "Município de São Paulo (IBGE 3550308)",
+  "formato": "WFS (GeoJSON)",
+  "quantidade_registros": 375,
+  "sha256_fonte": "29494836811ff08daa3b84b6f2b890d36b3b3fbcb13489c99797eb3f8c716d6f",
+  "verificacao_fonte": "testado",
+  "observacao": null,
+  "dicionario_atributos": [
+    {
+      "nome": "id",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "cadparcs_parque_unidade_conservacao.356"
+    },
+    {
+      "nome": "cd_identificador_cadparcs_parque_unidade_conservacao",
+      "tipo": "int32",
+      "nulos": 0,
+      "exemplo": "356"
+    },
+    {
+      "nome": "nm_area",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Novo Pinheiros - Bruno Covas"
+    },
+    {
+      "nome": "tx_tipo_categoria",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Parque Linear"
+    },
+    {
+      "nome": "tx_data_inauguracao",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "2022"
+    },
+    {
+      "nome": "tx_instrumento_legal_criacao",
+      "tipo": "str",
+      "nulos": 190,
+      "exemplo": "Res. SMA 74/14"
+    },
+    {
+      "nome": "tx_situacao",
+      "tipo": "str",
+      "nulos": 0,
+      "exemplo": "Parque - Estado"
+    },
+    {
+      "nome": "nm_administrador",
+      "tipo": "str",
+      "nulos": 144,
+      "exemplo": "SEMIL/CPP"
+    },
+    {
+      "nome": "qt_area_metro",
+      "tipo": "float64",
+      "nulos": 0,
+      "exemplo": "1369265.9"
+    },
+    {
+      "nome": "cd_pde_2022",
+      "tipo": "str",
+      "nulos": 40,
+      "exemplo": "PQ_BT_16"
+    }
+  ],
+  "regras_transformacao": [
+    "Nomes de atributos em snake_case sem acento; geometria na coluna 'geom'",
+    "Pedido ao WFS em EPSG:4326 e reprojetado para EPSG:31983",
+    "Geometrias nulas e vazias removidas, inválidas reparadas com make_valid, convertidas para 2D e Multi*",
+    "Filtro espacial pelo limite municipal com tolerância de 500 m; o que cabe na faixa não é alterado e linhas e polígonos que passam dela são cortados no limite (0 cortados nesta coleta)",
+    "Duplicidades removidas pela chave ['cd_identificador_cadparcs_parque_unidade_conservacao']"
+  ],
+  "qualidade": {
+    "registros_lidos": 376,
+    "crs_arquivo": "EPSG:4326",
+    "reparo": {
+      "nulas_ou_vazias": 0,
+      "invalidas_reparadas": 7,
+      "descartadas_apos_reparo": 0
+    },
+    "recorte": {
+      "modo": "filtrar",
+      "entrada": 376,
+      "saida": 375,
+      "removidas_fora": 1,
+      "geometrias_alteradas": 0
+    },
+    "duplicidades_removidas": 0,
+    "qc_fora_do_limite": {
+      "total": 375,
+      "fora": 0,
+      "max_distancia_m": 0.0
+    },
+    "registros_final": 375
+  }
+}
