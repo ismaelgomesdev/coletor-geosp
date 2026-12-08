@@ -13,6 +13,7 @@ import geopandas as gpd
 
 from . import catalogo, fetch, geo, pipeline, postgis
 from .config import ErroConfig, ambiente, carregar, carregar_env
+from .estilos import gerar_sld
 from .geoserver import ErroGeoServer, GeoServerClient
 
 
@@ -117,6 +118,35 @@ def cmd_executar(cfg, args, env) -> int:
               + (f" | etapa {r.etapa_falha}: {r.erro}" if r.erro else "")
               + (f" | serviços {r.servicos}" if r.servicos else ""))
         falhas += r.status != "ok"
+    return 1 if falhas else 0
+
+
+def cmd_publicar(cfg, args, env) -> int:
+    """Publica no GeoServer o que já está no PostGIS, sem baixar nada (ex.: depois de restaurar um dump)."""
+    schema = cfg.projeto["schema_pg"]
+    ws, ds = cfg.projeto["workspace_geoserver"], cfg.projeto["datastore_geoserver"]
+    engine = postgis.criar_engine(env)
+    if env["gs_pg_user"] != env["pg_user"] and not postgis.conceder_leitura(engine, schema, env["gs_pg_user"]):
+        print(f"aviso: o usuário {env['gs_pg_user']} não existe no banco")
+    gs = _gs(env)
+    gs.garantir_workspace(ws)
+    gs.garantir_datastore(ws, ds, host=env["gs_pg_host"], porta=env["gs_pg_port"], banco=env["pg_db"],
+                          usuario=env["gs_pg_user"], senha=env["gs_pg_password"], schema=schema)
+    falhas = 0
+    for c in cfg.ativas():
+        id_ = c["id"]
+        if not postgis.tabela_existe(engine, schema, id_):
+            print(f"[FALHA] {id_}: tabela não existe no banco")
+            falhas += 1
+            continue
+        estilo = f"{id_}_estilo"
+        gs.garantir_estilo(ws, estilo, gerar_sld(estilo, c["titulo"], c["geometria"], c.get("estilo")))
+        gs.publicar_camada(ws, ds, nome=id_, tabela=id_, titulo=c["titulo"],
+                           descricao=c.get("descricao") or c["titulo"], srs=int(cfg.projeto["crs_final"]),
+                           estilo=estilo, palavras_chave=["São Paulo", c["fonte"], "dados abertos"])
+        total = gs.contar_feicoes(ws, id_)
+        print(f"[{'OK   ' if total else 'FALHA'}] {id_}: {total} feições no WFS")
+        falhas += not total
     return 1 if falhas else 0
 
 
@@ -235,7 +265,8 @@ def construir_parser() -> argparse.ArgumentParser:
     e.add_argument("--so-se-mudou", action="store_true",
                    help="pula a camada se a fonte tem o mesmo hash da última coleta bem-sucedida")
     e.set_defaults(f=cmd_executar)
-    r = sp.add_parser("restaurar", help="volta a versão anterior de uma camada (<camada>__anterior)")
+    sp.add_parser("publicar", help="publica no GeoServer as camadas que já estão no PostGIS").set_defaults(f=cmd_publicar)
+    r = sp.add_parser("restaurar",help="volta a versão anterior de uma camada (<camada>__anterior)")
     r.add_argument("camada")
     r.add_argument("--sem-publicar", action="store_true", help="só troca as tabelas, sem chamar o GeoServer")
     r.set_defaults(f=cmd_restaurar)

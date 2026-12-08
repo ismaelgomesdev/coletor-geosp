@@ -67,6 +67,28 @@ GRANT CONNECT ON DATABASE geosp TO geoserver_ro;
 
 O `ambiente --preparar` (abaixo) dá as permissões de leitura no schema `sp`.
 
+## Carregar os dados a partir do dump
+
+Quem quiser os dados sem refazer a coleta pode baixar o dump do banco na página de
+[releases](https://github.com/ismaelgomesdev/coletor-geosp/releases). O arquivo `geosp_sp_20261208.dump`
+(cerca de 112 MB, formato `pg_dump -Fc`) foi gerado em 08/12/2026 e traz as 12 camadas coletadas em
+22/11/2026 (schema `sp`) e o registro das coletas (schema `meta`).
+
+Faça a instalação acima, salve o dump na pasta do projeto e rode:
+
+```bash
+docker compose up -d
+docker cp geosp_sp_20261208.dump geosp-postgis:/tmp/geosp.dump
+docker exec geosp-postgis sh -c 'pg_restore -U $POSTGRES_USER -d $POSTGRES_DB --clean --if-exists --no-owner --no-privileges /tmp/geosp.dump'
+python -m coletor publicar                   # permissões, workspace, datastore, estilos e camadas no GeoServer
+python -m coletor auditar --sem-geoserver    # confere contagem, SRID, geometrias e limite no banco
+```
+
+O `pg_restore` substitui o que houver nos schemas `sp` e `meta`. Aguardar o GeoServer terminar de subir antes
+do `publicar`. As camadas podem ser vistas em `http://localhost:8080/geoserver`, no visualizador de camadas.
+
+Os dados mantêm as licenças das fontes: IBGE, Prefeitura do Município de São Paulo / SMUL (GeoSampa) e SPTrans.
+
 ## Uso
 
 ```bash
@@ -79,6 +101,7 @@ python -m coletor executar --todas --so-se-mudou     # só reprocessa o que mudo
 python -m coletor executar --todas --sem-banco       # só baixa e trata, grava o GeoPackage
 python -m coletor executar --todas --sem-publicar    # carrega no PostGIS e não publica
 python -m coletor auditar                    # confere todas as camadas no banco e no GeoServer
+python -m coletor publicar                   # publica no GeoServer o que já está no banco, sem baixar
 python -m coletor restaurar zoneamento       # volta a versão anterior de uma camada
 python -m coletor verificar ubs_unidades_saude       # testa WMS e WFS de uma camada publicada
 python -m coletor inspecionar arquivo.shp    # CRS, colunas e amostra de um arquivo
